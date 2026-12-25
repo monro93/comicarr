@@ -27,6 +27,7 @@ _GETCOMICS_LINK_TYPES = {
     "GC-Pixel",
 }
 _EXTERNAL_LINK_TYPES = {"Mega", "Mega Link", "GC-Mega"}
+_MANGADEX_LINK_TYPES = {"MD-Home"}
 _LINK_TYPE_ALIASES = {"GC_Mirror": "GC-Mirror"}
 
 
@@ -117,7 +118,7 @@ class DDLCommand:
             if link_type not in _GETCOMICS_LINK_TYPES:
                 raise DDLCommandError("Unsupported GetComics DDL link type: %s" % link_type)
         elif site == "DDL(External)":
-            if link_type not in _EXTERNAL_LINK_TYPES:
+            if link_type not in _EXTERNAL_LINK_TYPES | _MANGADEX_LINK_TYPES:
                 raise DDLCommandError("Unsupported external DDL link type: %s" % link_type)
         else:
             raise DDLCommandError("Unsupported DDL site: %s" % site)

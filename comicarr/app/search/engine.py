@@ -946,9 +946,11 @@ def _search_init(
 
 
 def _providers_without_ddl(provider_list):
-    """Copy a provider_order() result with comic DDL indexers removed."""
+    """Keep the MangaDex-backed external seam while excluding comic DDL."""
     filtered = dict(provider_list)
-    filtered["prov_order"] = [name for name in provider_list.get("prov_order", []) if not str(name).startswith("DDL(")]
+    filtered["prov_order"] = [
+        name for name in provider_list.get("prov_order", []) if str(name) != "DDL(GetComics)"
+    ]
     filtered["totalproviders"] = len(filtered["prov_order"])
     return filtered
 

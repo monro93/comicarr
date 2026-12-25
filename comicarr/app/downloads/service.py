@@ -1246,6 +1246,10 @@ def _ddl_downloader_loop(queue, link_type_failure, active_item):
                         result = mediafire.MediaFire().ddl_download(item["link"], item["id"], item["issueid"])
                     else:
                         result = pixeldrain.PixelDrain().ddl_download(item["link"], item["id"], item["issueid"])
+                elif item["link_type"] == "MD-Home":
+                    from comicarr.app.downloads.ddl.external_server import download_mangadex_chapter
+
+                    result = download_mangadex_chapter(item)
                 else:
                     result = mega.MegaNZ().ddl_download(
                         item["link"], item["filename"], item["id"], item["issueid"], item["link_type"]

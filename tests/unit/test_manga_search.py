@@ -287,7 +287,7 @@ def _search_init_logged_provider_order(monkeypatch, mock_log, *, content_type):
 
 
 class TestProvidersWithoutDdl:
-    def test_drops_getcomics_and_external(self):
+    def test_keeps_mangadex_external_and_drops_getcomics(self):
         from comicarr.app.search.engine import _providers_without_ddl
 
         original = {
@@ -297,14 +297,14 @@ class TestProvidersWithoutDdl:
         snapshot = list(original["prov_order"])
         filtered = _providers_without_ddl(original)
 
-        assert filtered["prov_order"] == ["torznab: Nyaa.si", "32p"]
-        assert filtered["totalproviders"] == 2
+        assert filtered["prov_order"] == ["DDL(External)", "torznab: Nyaa.si", "32p"]
+        assert filtered["totalproviders"] == 3
         assert original["prov_order"] == snapshot
 
-    def test_search_init_manga_drops_ddl(self, monkeypatch, _mock_logger):
+    def test_search_init_manga_keeps_mangadex_ddl(self, monkeypatch, _mock_logger):
         logged = _search_init_logged_provider_order(monkeypatch, _mock_logger, content_type="manga")
         assert "DDL(GetComics)" not in logged
-        assert "DDL(External)" not in logged
+        assert "DDL(External)" in logged
         assert "torznab: Nyaa.si" in logged
         assert "32p" in logged
 
