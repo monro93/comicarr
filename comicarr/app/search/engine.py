@@ -65,6 +65,7 @@ from comicarr.app.core.tables import (
 from comicarr.app.downloads import failed, getcomics, handoff, nzbget, sabnzbd, snatch_record, snatch_script
 from comicarr.app.downloads import service as downloads_service
 from comicarr.app.downloads.ddl import external_server as exs
+from comicarr.app.downloads.ddl import mangadex as mangadex_ddl
 from comicarr.app.downloads.torrent import monitor as torrent_monitor
 from comicarr.app.library import filechecker
 from comicarr.app.notifications import service as notifiers
@@ -1304,7 +1305,10 @@ def NZB_SEARCH(
                 b = getcomics.GC(query=fline, provider_stat=provider_stat)
                 verified_matches = b.search(is_info=is_info, evaluator=evaluator)
             elif nzbprov == "DDL(External)":
-                b = exs.MegaNZ(query="%s" % ComicName, provider_stat=provider_stat)
+                if str(ComicID or "").startswith(("md-", "mal-")):
+                    b = mangadex_ddl.MangaDex(query="%s" % ComicName, provider_stat=provider_stat)
+                else:
+                    b = exs.MegaNZ(query="%s" % ComicName, provider_stat=provider_stat)
                 verified_matches = b.ddl_search(is_info=is_info)
 
         elif RSS == "yes" and "DDL(External)" not in nzbprov:
@@ -3395,8 +3399,10 @@ def searcher(
                 "site": nzbprov,
             }
 
-            meganz = exs.MegaNZ(provider_stat=provider_stat)
-            ddl_it = meganz.queue_the_download(cinfo, comicinfo, pack_info)
+            if str(ComicID or "").startswith(("md-", "mal-")):
+                ddl_it = mangadex_ddl.MangaDex(provider_stat=provider_stat).queue_the_download(cinfo, comicinfo, pack_info)
+            else:
+                ddl_it = exs.MegaNZ(provider_stat=provider_stat).queue_the_download(cinfo, comicinfo, pack_info)
             tnzbprov = "DDL(External)"
 
             if ddl_it["success"] is True:
