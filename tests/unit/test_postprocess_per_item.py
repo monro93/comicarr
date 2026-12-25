@@ -603,6 +603,52 @@ def test_a_manga_chapter_is_placed_and_marked_downloaded(tmp_path):
     }
 
 
+def test_a_manga_cbz_file_is_placed_and_marked_downloaded(tmp_path):
+    download = tmp_path / "Berserk c2.cbz"
+    download.write_bytes(b"chapter")
+    manga_root = tmp_path / "manga"
+    with get_engine().begin() as conn:
+        conn.execute(
+            insert(comics).values(
+                ComicID="mal-2",
+                ComicName="Berserk",
+                ComicLocation=str(manga_root / "Berserk"),
+                ComicYear="1989",
+                ContentType="manga",
+                ComicPublisher="Hakusensha",
+            )
+        )
+        conn.execute(
+            insert(issues).values(
+                IssueID="mal-2-ch2",
+                ComicID="mal-2",
+                ComicName="Berserk",
+                Issue_Number="2",
+                ChapterNumber="2",
+                Status="Snatched",
+                IssueDate="2018-01-31",
+            )
+        )
+    _claim("rk-mangadex-file", None)
+    fakes = Fakes()
+    run = _run(
+        download,
+        comic_id="mal-2",
+        issue_id=None,
+        release_key="rk-mangadex-file",
+        nzb_name="Berserk c2.cbz",
+    )
+
+    with patch.object(runtime.current(), "config", Config(MANGA_DESTINATION_DIR=str(manga_root))):
+        result = process_manga_download(run, fakes.deps(manga_destination=str(manga_root)))
+
+    placed = manga_root / "Berserk" / "Berserk c2.cbz"
+    assert result.outcome == COMPLETED
+    assert result.issue_id == "mal-2-ch2"
+    assert placed.read_bytes() == b"chapter"
+    assert _row(issues, IssueID="mal-2-ch2")["Status"] == "Downloaded"
+
+
 def test_a_manga_download_with_no_destination_stops(tmp_path):
     download = tmp_path / "download"
     download.mkdir()

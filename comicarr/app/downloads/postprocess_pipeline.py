@@ -1892,7 +1892,8 @@ def process_manga_download(run: PostProcessRun, deps: PostProcessItemDeps):
     logger.info("%s Processing manga download for: %s" % (module, series_name))
 
     nzb_dir = run.nzb_folder
-    if not nzb_dir or not os.path.isdir(nzb_dir):
+    downloaded_file = nzb_dir if nzb_dir and os.path.isfile(nzb_dir) else None
+    if not downloaded_file and (not nzb_dir or not os.path.isdir(nzb_dir)):
         if run.nzb_name and os.path.isdir(run.nzb_name):
             nzb_dir = run.nzb_name
         else:
@@ -1900,11 +1901,14 @@ def process_manga_download(run: PostProcessRun, deps: PostProcessItemDeps):
             logger.error("%s Download directory not found: %s" % (module, nzb_dir))
             return run.finish("stop")
 
-    manga_files = []
-    for root, _dirs, files in safe_walk(nzb_dir):
-        for f in files:
-            if any(f.lower().endswith(ext) for ext in run.extensions):
-                manga_files.append(os.path.join(root, f))
+    if downloaded_file:
+        manga_files = [downloaded_file]
+    else:
+        manga_files = []
+        for root, _dirs, files in safe_walk(nzb_dir):
+            for f in files:
+                if any(f.lower().endswith(ext) for ext in run.extensions):
+                    manga_files.append(os.path.join(root, f))
 
     manga_files.sort()
 
