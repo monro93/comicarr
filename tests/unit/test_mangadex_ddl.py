@@ -53,6 +53,10 @@ def test_search_prefers_configured_language(monkeypatch):
     assert result[0]["id"] == "spanish"
     assert result[0]["link"] == "spanish"
     assert result[0]["site"] == "DDL(External)"
+    assert result[0]["downloadit"] is True
+    assert result[0]["entry"]["id"] == "spanish"
+    assert result[0]["nzbprov"] == "DDL(External)"
+    assert result[0]["tmpprov"] == "DDL(External)"
 
 
 def test_download_chapter_writes_ordered_cbz(monkeypatch, tmp_path):

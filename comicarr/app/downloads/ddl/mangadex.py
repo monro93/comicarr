@@ -80,16 +80,45 @@ class MangaDex:
             )
         )
         chapter = candidates[0]
+        title = "%s c%s" % (self.query or is_info.get("ComicName"), issue)
+        entry = {
+            "id": chapter["id"],
+            "link": chapter["id"],
+            "title": title,
+            "series": self.query or is_info.get("ComicName"),
+            "year": str(is_info.get("ComicYear") or ""),
+            "size": "0",
+            "site": _PROVIDER,
+            "pubdate": chapter.get("attributes", {}).get("publishAt") or "",
+        }
+        # ``verification`` predates direct chapter sources and accepts the
+        # evaluated-release handoff shape, rather than a provider's raw entry.
+        # MangaDex has already matched an exact, local chapter, so make that
+        # handoff directly instead of passing it through comic-release rules.
         return [
             {
-                "id": chapter["id"],
-                "link": chapter["id"],
-                "title": "%s c%s" % (self.query or is_info.get("ComicName"), issue),
-                "series": self.query or is_info.get("ComicName"),
-                "year": str(is_info.get("ComicYear") or ""),
-                "size": "0",
-                "site": _PROVIDER,
-                "pubdate": chapter.get("attributes", {}).get("publishAt") or "",
+                **entry,
+                "downloadit": True,
+                "chkit": None,
+                "ComicTitle": title,
+                "ComicName": is_info.get("ComicName"),
+                "IssueNumber": issue,
+                "IssueID": is_info.get("IssueID"),
+                "ComicID": is_info.get("ComicID"),
+                "nzbtitle": title,
+                "nzbid": chapter["id"],
+                "comyear": str(is_info.get("ComicYear") or ""),
+                "nzbprov": _PROVIDER,
+                "tmpprov": _PROVIDER,
+                "newznab": None,
+                "torznab": None,
+                "provider_stat": self.provider_stat,
+                "oneoff": is_info.get("oneoff", False),
+                "IssueDate": is_info.get("IssueDate"),
+                "pack": False,
+                "pack_numbers": None,
+                "pack_issuelist": None,
+                "entry": entry,
             }
         ]
 
