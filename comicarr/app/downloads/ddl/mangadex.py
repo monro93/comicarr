@@ -133,11 +133,12 @@ def download_chapter(item):
                     return {"success": False, "filename": filename, "path": None, "link_type_failure": "MD-Home"}
                 with open(os.path.join(staging, "%04d%s" % (index, os.path.splitext(url)[1] or ".jpg")), "wb") as handle:
                     handle.write(image.content)
-            with zipfile.ZipFile(target + ".part", "w", zipfile.ZIP_DEFLATED) as archive:
+            temporary = target.with_name(target.name + ".part")
+            with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED) as archive:
                 for name in sorted(os.listdir(staging)):
                     archive.write(os.path.join(staging, name), name)
-            os.replace(target + ".part", target)
-        return {"success": True, "filename": filename, "path": target}
-    except (KeyError, requests.RequestException, OSError, zipfile.BadZipFile) as e:
+            os.replace(temporary, target)
+        return {"success": True, "filename": filename, "path": str(target)}
+    except (KeyError, TypeError, ValueError, requests.RequestException, OSError, zipfile.BadZipFile) as e:
         logger.warn("[MANGADEX-DDL] chapter download failed: %s" % type(e).__name__)
         return {"success": False, "filename": item.get("filename"), "path": None, "link_type_failure": "MD-Home"}
