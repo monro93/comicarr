@@ -132,6 +132,7 @@ def test_ddl_search_auto_binds_and_returns_handoff(monkeypatch):
     assert any("fetchSourceManga" in query for query in calls)
     assert any("LongString" in query for query in calls)
     assert search_variables == [{"source": "11", "query": "One Piece"}]
+    assert all("user {" not in query for query in calls)
 
 
 def test_ddl_search_skips_weak_title_match(monkeypatch):
@@ -187,6 +188,8 @@ def test_download_chapter_pulls_cbz(monkeypatch, tmp_path):
     payload = archive.getvalue()
 
     class _Resp:
+        status_code = 200
+
         def raise_for_status(self):
             return None
 
@@ -201,7 +204,7 @@ def test_download_chapter_pulls_cbz(monkeypatch, tmp_path):
 
     class _Session:
         def get(self, url, timeout=0, stream=False):
-            assert url.endswith("/api/chapter/501/download")
+            assert url.endswith("/api/v1/chapter/501/download")
             return _Resp()
 
     monkeypatch.setattr(
@@ -217,3 +220,50 @@ def test_download_chapter_pulls_cbz(monkeypatch, tmp_path):
     assert result["success"] is True
     with zipfile.ZipFile(result["path"]) as zf:
         assert zf.read("001.jpg") == b"page"
+
+
+def test_download_chapter_falls_back_when_v1_path_is_missing(monkeypatch, tmp_path):
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr("001.jpg", b"page")
+    payload = archive.getvalue()
+    seen = []
+
+    class _Resp:
+        def __init__(self, status_code):
+            self.status_code = status_code
+
+        def raise_for_status(self):
+            if self.status_code >= 400:
+                raise AssertionError(self.status_code)
+
+        def iter_content(self, chunk_size=0):
+            yield payload
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    class _Session:
+        def get(self, url, timeout=0, stream=False):
+            seen.append(url)
+            if url.endswith("/api/v1/chapter/501/download"):
+                return _Resp(404)
+            assert url.endswith("/api/chapter/501/download")
+            return _Resp(200)
+
+    monkeypatch.setattr(
+        suwayomi.runtime.current(),
+        "config",
+        _config(DDL_LOCATION=str(tmp_path)),
+        raising=False,
+    )
+    monkeypatch.setattr(suwayomi, "_chapter_downloaded", lambda _id: True)
+    monkeypatch.setattr(suwayomi, "_session", lambda: _Session())
+
+    result = suwayomi.download_chapter({"link": "501", "filename": "One Piece c1191.nzb"})
+    assert result["success"] is True
+    assert seen[0].endswith("/api/v1/chapter/501/download")
+    assert seen[1].endswith("/api/chapter/501/download")

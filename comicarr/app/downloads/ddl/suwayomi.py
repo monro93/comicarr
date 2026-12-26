@@ -261,7 +261,7 @@ def _chapters_for(manga_id):
         mutation Chapters($id: Int!) {
           fetchMangaAndChapters(input: {id: $id, fetchManga: true, fetchChapters: true}) {
             manga { id title }
-            chapters { id chapterNumber name scanlator pageCount isDownloaded user { isDownloaded } }
+            chapters { id chapterNumber name scanlator pageCount isDownloaded }
           }
         }
         """,
@@ -283,7 +283,7 @@ def pick_chapter(chapters, issue):
     ]
 
     def rank(chapter):
-        downloaded = 0 if (chapter.get("isDownloaded") or (chapter.get("user") or {}).get("isDownloaded")) else 1
+        downloaded = 0 if chapter.get("isDownloaded") else 1
         scanlator = str(chapter.get("scanlator") or "").strip().casefold()
         if scanlators:
             pref = scanlators.index(scanlator) if scanlator in scanlators else len(scanlators)
@@ -395,14 +395,14 @@ def _chapter_downloaded(chapter_id):
     data = graphql(
         """
         query Chapter($id: Int!) {
-          chapter(id: $id) { id isDownloaded user { isDownloaded } }
+          chapter(id: $id) { id isDownloaded }
         }
         """,
         {"id": int(chapter_id)},
         timeout=20,
     )
     chapter = data.get("chapter") or {}
-    return bool(chapter.get("isDownloaded") or (chapter.get("user") or {}).get("isDownloaded"))
+    return bool(chapter.get("isDownloaded"))
 
 
 def _enqueue(chapter_id):
@@ -452,18 +452,30 @@ def download_chapter(item):
         target = resolve_remote_artifact_path(runtime.current().config.DDL_LOCATION, filename)
         os.makedirs(os.path.dirname(target), exist_ok=True)
         temporary = str(target) + ".part"
-        with _session().get(
-            urljoin(base + "/", "api/chapter/%s/download" % chapter_id),
-            timeout=_timeout(),
-            stream=True,
-        ) as response:
-            response.raise_for_status()
-            with open(temporary, "wb") as handle:
-                for chunk in response.iter_content(chunk_size=64 * 1024):
-                    if chunk:
-                        handle.write(chunk)
-        if not _valid_cbz(temporary):
-            os.remove(temporary)
+        downloaded = False
+        # Suwayomi stable still serves the CBZ from the v1 REST path. Newer
+        # builds may drop that route, so fall back to the unversioned path.
+        for path in (
+            "api/v1/chapter/%s/download" % chapter_id,
+            "api/chapter/%s/download" % chapter_id,
+        ):
+            with _session().get(
+                urljoin(base + "/", path),
+                timeout=_timeout(),
+                stream=True,
+            ) as response:
+                if response.status_code == 404:
+                    continue
+                response.raise_for_status()
+                with open(temporary, "wb") as handle:
+                    for chunk in response.iter_content(chunk_size=64 * 1024):
+                        if chunk:
+                            handle.write(chunk)
+                downloaded = True
+                break
+        if not downloaded or not _valid_cbz(temporary):
+            if os.path.exists(temporary):
+                os.remove(temporary)
             return fail
         os.replace(temporary, target)
         return {"success": True, "filename": filename, "path": str(target)}
