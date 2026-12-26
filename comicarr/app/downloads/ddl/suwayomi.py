@@ -24,7 +24,7 @@ import requests
 from sqlalchemy import select
 
 from comicarr.app.common import series_kind
-from comicarr.app.common.remote_artifacts import resolve_remote_artifact_path, safe_remote_filename
+from comicarr.app.common.remote_artifacts import cbz_download_filename, resolve_remote_artifact_path
 from comicarr.app.common.user_agent import app_user_agent
 from comicarr.app.core import db, logger, runtime
 from comicarr.app.core.tables import comics, suwayomi_map
@@ -440,7 +440,7 @@ def _valid_cbz(path):
 def download_chapter(item):
     """Enqueue the Suwayomi chapter if needed and save its CBZ into DDL_LOCATION."""
     chapter_id = item.get("link") or item.get("id")
-    filename = safe_remote_filename("%s.cbz" % os.path.splitext(item.get("filename") or "chapter")[0])
+    filename = cbz_download_filename(item.get("filename") or "chapter")
     fail = {"success": False, "filename": filename, "path": None, "link_type_failure": _LINK_TYPE}
     try:
         if not _chapter_downloaded(chapter_id):

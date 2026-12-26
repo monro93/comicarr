@@ -222,6 +222,46 @@ def test_download_chapter_pulls_cbz(monkeypatch, tmp_path):
         assert zf.read("001.jpg") == b"page"
 
 
+def test_download_chapter_keeps_decimal_chapter_in_filename(monkeypatch, tmp_path):
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr("001.jpg", b"page")
+    payload = archive.getvalue()
+
+    class _Resp:
+        status_code = 200
+
+        def raise_for_status(self):
+            return None
+
+        def iter_content(self, chunk_size=0):
+            yield payload
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    class _Session:
+        def get(self, url, timeout=0, stream=False):
+            return _Resp()
+
+    monkeypatch.setattr(
+        suwayomi.runtime.current(),
+        "config",
+        _config(DDL_LOCATION=str(tmp_path)),
+        raising=False,
+    )
+    monkeypatch.setattr(suwayomi, "_chapter_downloaded", lambda _id: True)
+    monkeypatch.setattr(suwayomi, "_session", lambda: _Session())
+
+    result = suwayomi.download_chapter({"link": "501", "filename": "Berserk.c356.1"})
+    assert result["success"] is True
+    assert result["filename"] == "Berserk.c356.1.cbz"
+    assert result["path"] == str(tmp_path / "Berserk.c356.1.cbz")
+
+
 def test_download_chapter_falls_back_when_v1_path_is_missing(monkeypatch, tmp_path):
     archive = io.BytesIO()
     with zipfile.ZipFile(archive, "w") as zf:

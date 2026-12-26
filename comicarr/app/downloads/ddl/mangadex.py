@@ -15,7 +15,7 @@ import requests
 from sqlalchemy import select
 
 from comicarr.app.common import series_kind
-from comicarr.app.common.remote_artifacts import resolve_remote_artifact_path, safe_remote_filename
+from comicarr.app.common.remote_artifacts import cbz_download_filename, resolve_remote_artifact_path
 from comicarr.app.common.user_agent import app_user_agent
 from comicarr.app.core import db, logger, runtime
 from comicarr.app.core.tables import comics
@@ -147,7 +147,7 @@ def download_chapter(item):
         pages = [f"{base}/data/{chapter['hash']}/{name}" for name in chapter.get("data", [])]
         if not pages:
             return {"success": False, "filename": item["filename"], "path": None, "link_type_failure": "MD-Home"}
-        filename = safe_remote_filename("%s.cbz" % os.path.splitext(item["filename"])[0])
+        filename = cbz_download_filename(item["filename"])
         target = resolve_remote_artifact_path(runtime.current().config.DDL_LOCATION, filename)
         os.makedirs(os.path.dirname(target), exist_ok=True)
         with tempfile.TemporaryDirectory(dir=os.path.dirname(target)) as staging:

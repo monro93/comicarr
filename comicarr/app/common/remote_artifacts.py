@@ -91,6 +91,25 @@ def safe_remote_filename(filename):
     return normalized
 
 
+_DOWNLOAD_NAME_EXTENSIONS = {".cbz", ".cbr", ".cb7", ".zip", ".nzb"}
+
+
+def cbz_download_filename(raw_name):
+    """Return a CBZ filename without treating a decimal chapter as an extension.
+
+    Search titles such as ``Berserk.c356.1`` have no archive suffix, so
+    ``splitext`` would otherwise drop the ``.1`` and save the chapter as
+    ``Berserk.c356.cbz``.
+    """
+    name = raw_name or "chapter"
+    stem, ext = os.path.splitext(name)
+    if ext.lower() in _DOWNLOAD_NAME_EXTENSIONS and stem:
+        name = stem
+    if not name.lower().endswith(".cbz"):
+        name = "%s.cbz" % name
+    return safe_remote_filename(name)
+
+
 def ensure_path_within_directory(directory, path):
     """Return a resolved path only when it is strictly inside ``directory``."""
     root = Path(directory).expanduser().resolve()

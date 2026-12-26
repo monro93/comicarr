@@ -81,3 +81,24 @@ def test_download_chapter_writes_ordered_cbz(monkeypatch, tmp_path):
         assert archive.namelist() == ["0001.jpg", "0002.png"]
         assert archive.read("0001.jpg") == b"page-2.jpg"
         assert archive.read("0002.png") == b"page-1.png"
+
+
+def test_download_chapter_keeps_decimal_chapter_in_filename(monkeypatch, tmp_path):
+    monkeypatch.setattr(mangadex.runtime.current(), "config", SimpleNamespace(DDL_LOCATION=str(tmp_path)), raising=False)
+
+    def request(url, **_kwargs):
+        if url == "https://api.mangadex.org/at-home/server/chapter-id":
+            return _Response(
+                {
+                    "baseUrl": "https://home.example",
+                    "chapter": {"hash": "chapter-hash", "data": ["page-1.jpg"]},
+                }
+            )
+        return _Response(content=b"page")
+
+    monkeypatch.setattr(mangadex.requests, "get", request)
+
+    result = mangadex.download_chapter({"link": "chapter-id", "filename": "Berserk.c99.5"})
+
+    assert result["filename"] == "Berserk.c99.5.cbz"
+    assert result["path"] == str(tmp_path / "Berserk.c99.5.cbz")

@@ -37,6 +37,12 @@ def test_nzbname_create_keeps_remote_title_inside_cache(tmp_path, provider):
     assert "\\" not in generated_name
 
 
+def test_cbz_download_filename_keeps_decimal_chapter_numbers():
+    assert remote_artifacts.cbz_download_filename("Berserk.c356.1") == "Berserk.c356.1.cbz"
+    assert remote_artifacts.cbz_download_filename("One Piece c1191.nzb") == "One Piece c1191.cbz"
+    assert remote_artifacts.cbz_download_filename("chapter.cbz") == "chapter.cbz"
+
+
 def test_search_cache_path_remains_xmlrpc_compatible_string(tmp_path):
     cache_dir = tmp_path / "cache"
     cache_dir.mkdir()
