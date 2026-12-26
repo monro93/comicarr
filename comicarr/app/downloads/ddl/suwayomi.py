@@ -209,13 +209,13 @@ def _is_manga_series(is_info):
 def _search_source(source_id, query):
     data = graphql(
         """
-        mutation Search($source: Long!, $query: String!) {
+        mutation Search($source: LongString!, $query: String!) {
           fetchSourceManga(input: {source: $source, type: SEARCH, page: 1, query: $query}) {
             mangas { id title sourceId }
           }
         }
         """,
-        {"source": int(source_id), "query": query},
+        {"source": str(int(source_id)), "query": query},
         timeout=45,
     )
     return ((data.get("fetchSourceManga") or {}).get("mangas")) or []

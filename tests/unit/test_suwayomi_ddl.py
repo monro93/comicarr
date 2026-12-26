@@ -83,10 +83,12 @@ def test_ddl_search_auto_binds_and_returns_handoff(monkeypatch):
         stored["map"] = values
 
     calls = []
+    search_variables = []
 
     def fake_graphql(query, variables=None, timeout=30):
         calls.append(query)
         if "fetchSourceManga" in query:
+            search_variables.append(variables)
             return {"fetchSourceManga": {"mangas": [{"id": 99, "title": "One Piece", "sourceId": 11}]}}
         if "fetchMangaAndChapters" in query:
             return {
@@ -128,6 +130,8 @@ def test_ddl_search_auto_binds_and_returns_handoff(monkeypatch):
     assert result[0]["downloadit"] is True
     assert result[0]["nzbprov"] == "DDL(Suwayomi)"
     assert any("fetchSourceManga" in query for query in calls)
+    assert any("LongString" in query for query in calls)
+    assert search_variables == [{"source": "11", "query": "One Piece"}]
 
 
 def test_ddl_search_skips_weak_title_match(monkeypatch):
