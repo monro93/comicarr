@@ -131,6 +131,14 @@ export interface ReadableConfig {
   enable_torrents?: boolean;
   enable_torrent_search?: boolean;
   enable_ddl?: boolean;
+  enable_suwayomi?: boolean;
+  suwayomi_url?: string;
+  suwayomi_username?: string;
+  suwayomi_source_ids?: string;
+  suwayomi_languages?: string;
+  suwayomi_scanlators?: string;
+  suwayomi_timeout?: number;
+  suwayomi_auto_bind?: boolean;
   ddl_priority_order?: string;
   local_watchdir?: string;
   transmission_host?: string;
@@ -172,6 +180,7 @@ export interface ReadableConfig {
   qbittorrent_password_set?: boolean;
   sab_apikey_set?: boolean;
   slack_webhook_url_set?: boolean;
+  suwayomi_password_set?: boolean;
   torrent_downloader_label?: string;
   transmission_password_set?: boolean;
 }
@@ -316,6 +325,15 @@ export interface WritableConfig {
   enable_meta?: boolean;
   enable_torrents?: boolean;
   enable_ddl?: boolean;
+  enable_suwayomi?: boolean;
+  suwayomi_url?: string;
+  suwayomi_username?: string;
+  suwayomi_password?: string;
+  suwayomi_source_ids?: string;
+  suwayomi_languages?: string;
+  suwayomi_scanlators?: string;
+  suwayomi_timeout?: number;
+  suwayomi_auto_bind?: boolean;
   ddl_priority_order?: string;
   local_watchdir?: string;
   transmission_host?: string;
@@ -357,5 +375,6 @@ export const CONFIG_MINIMUMS = {
   search_interval: 360,
   dbupdate_interval: 60,
   usenet_retention: 1,
+  suwayomi_timeout: 30,
   ai_rpm_limit: 1,
 } as const satisfies Partial<Record<keyof WritableConfig, number>>;

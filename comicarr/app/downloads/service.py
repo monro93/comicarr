@@ -1250,6 +1250,10 @@ def _ddl_downloader_loop(queue, link_type_failure, active_item):
                     from comicarr.app.downloads.ddl.mangadex import download_chapter
 
                     result = download_chapter(item)
+                elif item["link_type"] == "SUWAYOMI":
+                    from comicarr.app.downloads.ddl.suwayomi import download_chapter as download_suwayomi_chapter
+
+                    result = download_suwayomi_chapter(item)
                 else:
                     result = mega.MegaNZ().ddl_download(
                         item["link"], item["filename"], item["id"], item["issueid"], item["link_type"]

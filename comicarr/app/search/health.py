@@ -182,7 +182,11 @@ def _route_enabled(config, route):
     if route == "ddl":
         return bool(
             getattr(config, "ENABLE_DDL", False)
-            and (getattr(config, "ENABLE_GETCOMICS", False) or getattr(config, "ENABLE_EXTERNAL_SERVER", False))
+            and (
+                getattr(config, "ENABLE_GETCOMICS", False)
+                or getattr(config, "ENABLE_EXTERNAL_SERVER", False)
+                or getattr(config, "ENABLE_SUWAYOMI", False)
+            )
         )
     if route == "nzb":
         providers = bool(

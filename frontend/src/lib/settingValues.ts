@@ -35,6 +35,8 @@ function belowMinimum(field: MinimumField, minimum: number): string {
       return t`Requests per minute must be ${ph({ minimum })} or more.`;
     case "usenet_retention":
       return t`Usenet retention must be ${ph({ minimum })} day or more.`;
+    case "suwayomi_timeout":
+      return t`Suwayomi download timeout must be ${ph({ minimum })} seconds or more.`;
   }
 }
 

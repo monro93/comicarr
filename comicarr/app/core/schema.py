@@ -77,6 +77,7 @@ _REVISION_INTRODUCED_TABLES = {
     "0023_manga_volume_ranges": frozenset(),
     "0024_physical_copies": frozenset({"physical_copies"}),
     "0025_storyarcs_empty_rows": frozenset(),
+    "0026_suwayomi_map": frozenset({"suwayomi_map"}),
 }
 _READINGLIST_TO_STORYARCS_COLUMNS = (
     "StoryArcID",

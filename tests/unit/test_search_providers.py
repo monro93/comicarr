@@ -15,6 +15,7 @@ def _config(**overrides):
         "ENABLE_DDL": True,
         "ENABLE_GETCOMICS": True,
         "ENABLE_EXTERNAL_SERVER": False,
+        "ENABLE_SUWAYOMI": False,
         "EXPERIMENTAL": False,
         "NEWZNAB": False,
         "EXTRA_NEWZNABS": [],
@@ -253,8 +254,9 @@ def test_manga_series_still_drops_ddl_when_its_override_lists_ddl_first(monkeypa
     )
 
     logged = next(message for message in messages if message.startswith("search provider order is"))
-    assert "DDL(" not in logged
-    assert "['torznab: MagIndex', 'newznab: NZBGeek', 'torznab: Nyaa.si']" in logged
+    assert "DDL(GetComics)" not in logged
+    assert "DDL(External)" in logged
+    assert "['torznab: MagIndex', 'DDL(External)', 'newznab: NZBGeek', 'torznab: Nyaa.si']" in logged
 
 
 def test_override_that_excludes_every_provider_warns_and_aborts(monkeypatch):

@@ -862,6 +862,17 @@ physical_copies = Table(
     Index("ix_physical_copies_item", "ItemID"),
 )
 
+# One Comicarr Series bound to one Suwayomi manga on a chosen source.
+suwayomi_map = Table(
+    "suwayomi_map",
+    metadata,
+    Column("ComicID", String(255), primary_key=True),
+    Column("SourceID", String(32), nullable=False),
+    Column("MangaID", Integer, nullable=False),
+    Column("Title", Text),
+    Column("updated_at", String(40), nullable=False),
+)
+
 search_backlog_state = Table(
     "search_backlog_state",
     metadata,
@@ -1203,6 +1214,7 @@ TABLE_MAP = {
     "jobhistory": jobhistory,
     "manualresults": manualresults,
     "ddl_info": ddl_info,
+    "suwayomi_map": suwayomi_map,
     "exceptions_log": exceptions_log,
     "tmp_searches": tmp_searches,
     "notifs": notifs,

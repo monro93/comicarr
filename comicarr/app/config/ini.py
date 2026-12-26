@@ -124,6 +124,7 @@ ENCRYPTED_CONFIG_ITEMS = OrderedDict(
         "GOTIFY_TOKEN": ("GOTIFY", "gotify_token"),
         "MATRIX_ACCESS_TOKEN": ("MATRIX", "matrix_access_token"),
         "EXTERNAL_APIKEY": ("DDL", "external_apikey"),
+        "SUWAYOMI_PASSWORD": ("DDL", "suwayomi_password"),
         "SLACK_WEBHOOK_URL": ("SLACK", "slack_webhook_url"),
         "MATTERMOST_WEBHOOK_URL": ("MATTERMOST", "mattermost_webhook_url"),
         "DISCORD_WEBHOOK_URL": ("DISCORD", "discord_webhook_url"),
@@ -871,6 +872,8 @@ class Config(object):
             reserved.add(200)
         if self.ENABLE_DDL and self.ENABLE_EXTERNAL_SERVER:
             reserved.add(201)
+        if self.ENABLE_DDL and self.ENABLE_SUWAYOMI:
+            reserved.add(204)
         if prowlarr.enabled(self):
             reserved.add(prowlarr.PROWLARR_PROVIDER_ID)
         if prowlarr.usenet_enabled(self):
@@ -895,6 +898,8 @@ class Config(object):
             reserved.add("ddl(getcomics)")
         if self.ENABLE_DDL and self.ENABLE_EXTERNAL_SERVER:
             reserved.add("ddl(external)")
+        if self.ENABLE_DDL and self.ENABLE_SUWAYOMI:
+            reserved.add("ddl(suwayomi)")
         if prowlarr.enabled(self):
             reserved.add(prowlarr.PROWLARR_NAME.casefold())
         if prowlarr.usenet_enabled(self):
@@ -2246,8 +2251,11 @@ class Config(object):
             if self.ENABLE_EXTERNAL_SERVER:
                 PR.append("DDL(External)")
                 PR_NUM += 1
+            if self.ENABLE_SUWAYOMI:
+                PR.append("DDL(Suwayomi)")
+                PR_NUM += 1
 
-        PPR = ["DDL(GetComics)", "DDL(External)"]
+        PPR = ["DDL(GetComics)", "DDL(External)", "DDL(Suwayomi)"]
         if self.NEWZNAB:
             for ens in extra_newznabs:
                 if str(ens[5]) == "1":
@@ -2418,6 +2426,8 @@ class Config(object):
             return provider, "DDL", 200
         if provider == "DDL(External)":
             return provider, "DDL(External)", 201
+        if provider == "DDL(Suwayomi)":
+            return provider, "DDL(Suwayomi)", 204
         if provider.lower() == "experimental":
             return "experimental", "experimental", 101
         if provider == prowlarr.PROWLARR_NAME:

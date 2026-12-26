@@ -287,6 +287,8 @@ def _snapshot_from_config(config, ctx) -> dict[str, Any]:
         "ENABLE_DDL": flag("ENABLE_DDL"),
         "ENABLE_GETCOMICS": flag("ENABLE_GETCOMICS"),
         "ENABLE_EXTERNAL_SERVER": flag("ENABLE_EXTERNAL_SERVER"),
+        "ENABLE_SUWAYOMI": flag("ENABLE_SUWAYOMI"),
+        "SUWAYOMI_URL": bool(flag("SUWAYOMI_URL")),
         "EXPERIMENTAL": flag("EXPERIMENTAL"),
         "NEWZNAB": flag("NEWZNAB"),
         "EXTRA_NEWZNABS": _count_list(flag("EXTRA_NEWZNABS")),
@@ -543,7 +545,12 @@ def _integration_ai(snapshot: Mapping[str, Any]) -> str:
 
 def _route_enabled_ddl(snapshot: Mapping[str, Any]) -> bool:
     return bool(
-        snapshot.get("ENABLE_DDL") and (snapshot.get("ENABLE_GETCOMICS") or snapshot.get("ENABLE_EXTERNAL_SERVER"))
+        snapshot.get("ENABLE_DDL")
+        and (
+            snapshot.get("ENABLE_GETCOMICS")
+            or snapshot.get("ENABLE_EXTERNAL_SERVER")
+            or snapshot.get("ENABLE_SUWAYOMI")
+        )
     )
 
 

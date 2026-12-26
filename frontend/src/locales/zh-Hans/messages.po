@@ -1987,6 +1987,10 @@ msgstr "使用你的 Comicarr API 密钥（来源与密钥）进行身份验证�
 msgid "Auto"
 msgstr "自动"
 
+#: src/components/settings/ApiTab.tsx
+msgid "Auto-bind matching titles"
+msgstr ""
+
 #: src/components/settings/MediaManagementTab.tsx
 msgid "Auto-import"
 msgstr "自动导入"
@@ -2108,6 +2112,10 @@ msgstr "从空书库开始。"
 #: src/components/import/importColumns.tsx
 msgid "Best guess"
 msgstr "最佳猜测"
+
+#: src/components/settings/ApiTab.tsx
+msgid "Bind a series automatically when a Suwayomi title is a close match. Turn this off to require a saved mapping."
+msgstr ""
 
 #: src/lib/healthBand.ts
 msgid "Blackhole"
@@ -2791,6 +2799,10 @@ msgstr "即将发布"
 #: src/components/settings/ApiTab.tsx
 msgid "Comma-separated language codes (e.g., en,ja)"
 msgstr "以逗号分隔的语言代码（例如 en,ja）"
+
+#: src/components/settings/ApiTab.tsx
+msgid "Comma-separated language codes used when Source IDs is empty."
+msgstr ""
 
 #: src/components/settings/NotificationsTab.tsx
 msgid "Comma-separated Prowl API keys"
@@ -3510,6 +3522,10 @@ msgstr "“下载完整文件”会将 <0>{selectedFileName}</0> 的全部内容
 msgid "Download full file saves the whole selected file with secrets redacted."
 msgstr "“下载完整文件”会保存所选的整个文件，并隐去敏感信息。"
 
+#: src/components/settings/ApiTab.tsx
+msgid "Download manga chapters from a Suwayomi server you run. Comicarr talks to that server over its API and saves the finished CBZ."
+msgstr ""
+
 #: src/lib/healthBand.ts
 msgid "Download route ready"
 msgstr "下载路由已就绪"
@@ -3517,6 +3533,10 @@ msgstr "下载路由已就绪"
 #: src/pages/ActivityPage.tsx
 msgid "Download state reported by the provider."
 msgstr "提供方报告的下载状态。"
+
+#: src/components/settings/ApiTab.tsx
+msgid "Download timeout (seconds)"
+msgstr ""
 
 #: src/components/releases/IndustryReleasesView.tsx
 #: src/components/releases/MyReleasesView.tsx
@@ -3713,6 +3733,10 @@ msgstr "启用 RSS"
 #: src/components/settings/NotificationsTab.tsx
 msgid "Enable Slack"
 msgstr "启用 Slack"
+
+#: src/components/settings/ApiTab.tsx
+msgid "Enable Suwayomi"
+msgstr ""
 
 #: src/components/settings/NotificationsTab.tsx
 msgid "Enable Telegram"
@@ -4556,6 +4580,10 @@ msgstr "开启“将导入的文件放入书库”时，导入收件箱中的文
 msgid "How long Comicarr waits before asking the same indexer again"
 msgstr "Comicarr 再次询问同一索引器前等待的时间"
 
+#: src/components/settings/ApiTab.tsx
+msgid "How long Comicarr waits for Suwayomi to finish a chapter download."
+msgstr ""
+
 #: src/components/settings/MediaManagementTab.tsx
 msgid "How often to check RSS feeds (default: 20 min)"
 msgstr "检查 RSS 源的频率（默认：20 分钟）"
@@ -4924,6 +4952,10 @@ msgstr "界面"
 msgid "Interface Preferences"
 msgstr "界面偏好"
 
+#: src/components/settings/ApiTab.tsx
+msgid "Internal URL Comicarr uses to reach Suwayomi. Keep this on the Docker network when both containers share one."
+msgstr ""
+
 #: src/components/settings/MediaManagementTab.tsx
 msgid "Intervals for automated background tasks (in minutes)"
 msgstr "自动后台任务的间隔（分钟）"
@@ -5118,6 +5150,10 @@ msgstr "最新上传"
 #: src/components/settings/InterfaceTab.tsx
 msgid "Launch Browser"
 msgstr "启动浏览器"
+
+#: src/components/settings/ApiTab.tsx
+msgid "Leave empty when Suwayomi authentication is off."
+msgstr ""
 
 #: src/components/series/SeriesFolder.tsx
 msgid "Leave them where they are<0>They stay readable from their current folder.</0>"
@@ -6751,6 +6787,14 @@ msgstr "兼容 OpenAI 的 API 基础 URL（例如 Ollama、LiteLLM、OpenRouter�
 msgid "optional"
 msgstr "可选"
 
+#: src/components/settings/ApiTab.tsx
+msgid "Optional comma-separated scanlator names, first preferred."
+msgstr ""
+
+#: src/components/settings/ApiTab.tsx
+msgid "Optional comma-separated Suwayomi source IDs. Leave empty to search installed sources for the languages below."
+msgstr ""
+
 #: src/components/settings/AcquisitionHealthTab.tsx
 msgid "Optional Wanted candidates"
 msgstr "可选的待获取候选"
@@ -6812,6 +6856,7 @@ msgstr "分页"
 msgid "Paid"
 msgstr "购入价"
 
+#: src/components/settings/ApiTab.tsx
 #: src/components/settings/DownloadClientsTab.tsx
 #: src/components/settings/NotificationsTab.tsx
 #: src/pages/LoginPage.tsx
@@ -6950,6 +6995,10 @@ msgstr "后处理已加入队列"
 #: src/components/settings/SearchTab.tsx
 msgid "Preferred Quality"
 msgstr "首选质量"
+
+#: src/components/settings/ApiTab.tsx
+msgid "Preferred scanlators"
+msgstr ""
 
 #: src/components/releases/ReleaseReviewSheet.tsx
 msgid "Preparing search…"
@@ -8195,6 +8244,10 @@ msgstr "搜索没有找到任何内容"
 msgid "Search indexers saved"
 msgstr "搜索索引器已保存"
 
+#: src/components/settings/ApiTab.tsx
+msgid "Search installed Suwayomi sources after MangaDex when a Wanted manga chapter is missing."
+msgstr ""
+
 #: src/components/settings/MediaManagementTab.tsx
 msgid "Search Interval"
 msgstr "搜索间隔"
@@ -8900,6 +8953,10 @@ msgstr "排序：<0>{sortLabel}</0>"
 msgid "Source"
 msgstr "来源"
 
+#: src/components/settings/ApiTab.tsx
+msgid "Source IDs"
+msgstr ""
+
 #: src/pages/SettingsPage.tsx
 msgid "Sources and keys"
 msgstr "来源与密钥"
@@ -9072,6 +9129,22 @@ msgstr "支持包"
 #: src/lib/supportBundle.ts
 msgid "Support bundle download canceled."
 msgstr "支持包下载已取消。"
+
+#: src/components/settings/ApiTab.tsx
+msgid "Suwayomi"
+msgstr ""
+
+#: src/lib/settingValues.ts
+msgid "Suwayomi download timeout must be {minimum} seconds or more."
+msgstr ""
+
+#: src/components/settings/ApiTab.tsx
+msgid "Suwayomi password"
+msgstr ""
+
+#: src/components/settings/ApiTab.tsx
+msgid "Suwayomi URL"
+msgstr ""
 
 #: src/components/layout/AppSidebar.tsx
 #: src/pages/SettingsPage.tsx
@@ -10037,6 +10110,7 @@ msgstr "用户密钥"
 msgid "User/Chat ID"
 msgstr "用户/聊天 ID"
 
+#: src/components/settings/ApiTab.tsx
 #: src/components/settings/DownloadClientsTab.tsx
 #: src/components/settings/InterfaceTab.tsx
 #: src/components/settings/NotificationsTab.tsx

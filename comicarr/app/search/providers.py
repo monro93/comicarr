@@ -147,6 +147,8 @@ def effective_provider_plan(
             add("DDL(GetComics)", "ddl")
         if getattr(config, "ENABLE_EXTERNAL_SERVER", False):
             add("DDL(External)", "ddl")
+        if getattr(config, "ENABLE_SUWAYOMI", False):
+            add("DDL(Suwayomi)", "ddl")
     # EXPERIMENTAL (NZBIndex) is retired: its search code is gone, so the
     # saved flag schedules nothing. Activity > Health shows the notice
     # ("removed-experimental-search" in app/system/deprecations.py).

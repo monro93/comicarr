@@ -66,6 +66,7 @@ from comicarr.app.downloads import failed, getcomics, handoff, nzbget, sabnzbd, 
 from comicarr.app.downloads import service as downloads_service
 from comicarr.app.downloads.ddl import external_server as exs
 from comicarr.app.downloads.ddl import mangadex as mangadex_ddl
+from comicarr.app.downloads.ddl import suwayomi as suwayomi_ddl
 from comicarr.app.downloads.torrent import monitor as torrent_monitor
 from comicarr.app.library import filechecker
 from comicarr.app.notifications import service as notifiers
@@ -602,6 +603,21 @@ def _search_init(
                         }
                     else:
                         searchprov["DDL(External)"]["active"] = True
+                elif (
+                    prov_order[prov_count] == "DDL(Suwayomi)"
+                    and not provider_blocked
+                    and "DDL(Suwayomi)" not in checked_once
+                ):
+                    if "DDL(Suwayomi)" not in searchprov.keys():
+                        searchprov["DDL(Suwayomi)"] = {
+                            "id": 204,
+                            "type": "DDL(Suwayomi)",
+                            "lastrun": 0,
+                            "active": True,
+                            "hits": 0,
+                        }
+                    else:
+                        searchprov["DDL(Suwayomi)"]["active"] = True
                 elif "torznab" in prov_order[prov_count]:
                     fnd = False
                     for nninfo in provider_list["torznab_info"]:
@@ -776,6 +792,7 @@ def _search_init(
                 ) and "".join(current_prov.keys()) in (
                     "DDL(GetComics)",
                     "DDL(External)",
+                    "DDL(Suwayomi)",
                     "experimental",
                 ):
                     logger.fdebug("check_once check.")
@@ -947,11 +964,9 @@ def _search_init(
 
 
 def _providers_without_ddl(provider_list):
-    """Keep the MangaDex-backed external seam while excluding comic DDL."""
+    """Keep manga DDL seams (MangaDex and Suwayomi) while excluding comic DDL."""
     filtered = dict(provider_list)
-    filtered["prov_order"] = [
-        name for name in provider_list.get("prov_order", []) if str(name) != "DDL(GetComics)"
-    ]
+    filtered["prov_order"] = [name for name in provider_list.get("prov_order", []) if str(name) != "DDL(GetComics)"]
     filtered["totalproviders"] = len(filtered["prov_order"])
     return filtered
 
@@ -1310,8 +1325,11 @@ def NZB_SEARCH(
                 else:
                     b = exs.MegaNZ(query="%s" % ComicName, provider_stat=provider_stat)
                 verified_matches = b.ddl_search(is_info=is_info)
+            elif nzbprov == "DDL(Suwayomi)":
+                b = suwayomi_ddl.Suwayomi(query="%s" % ComicName, provider_stat=provider_stat)
+                verified_matches = b.ddl_search(is_info=is_info)
 
-        elif RSS == "yes" and "DDL(External)" not in nzbprov:
+        elif RSS == "yes" and "DDL(External)" not in nzbprov and "DDL(Suwayomi)" not in nzbprov:
             if "DDL(GetComics)" in nzbprov:
                 logger.fdebug("Sending request to [%s] RSS for %s : %s" % (nzbprov, ComicName, mod_isssearch))
                 bb = rsscheck.ddl_dbsearch(ComicName, mod_isssearch, ComicID, nzbprov, oneoff)
@@ -3399,11 +3417,19 @@ def searcher(
                 "site": nzbprov,
             }
 
-            if str(ComicID or "").startswith(("md-", "mal-")):
-                ddl_it = mangadex_ddl.MangaDex(provider_stat=provider_stat).queue_the_download(cinfo, comicinfo, pack_info)
+            if nzbprov == "DDL(Suwayomi)":
+                ddl_it = suwayomi_ddl.Suwayomi(provider_stat=provider_stat).queue_the_download(
+                    cinfo, comicinfo, pack_info
+                )
+                tnzbprov = "DDL(Suwayomi)"
+            elif str(ComicID or "").startswith(("md-", "mal-")):
+                ddl_it = mangadex_ddl.MangaDex(provider_stat=provider_stat).queue_the_download(
+                    cinfo, comicinfo, pack_info
+                )
+                tnzbprov = "DDL(External)"
             else:
                 ddl_it = exs.MegaNZ(provider_stat=provider_stat).queue_the_download(cinfo, comicinfo, pack_info)
-            tnzbprov = "DDL(External)"
+                tnzbprov = "DDL(External)"
 
             if ddl_it["success"] is True:
                 logger.info(

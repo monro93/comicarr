@@ -487,7 +487,7 @@ class EvaluationSession:
                                     comsize_b = None
                                 else:
                                     comsize_b = common_numbers.human2bytes(entry["size"])
-                        elif entry["site"] == "DDL(External)":
+                        elif entry["site"] in ("DDL(External)", "DDL(Suwayomi)"):
                             comsize_b = "0"
                     except Exception:
                         tmpsz = entry.enclosures[0]

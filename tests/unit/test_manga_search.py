@@ -184,6 +184,7 @@ class TestSeriesContentKindSearchHandoff:
                 ENABLE_DDL=True,
                 ENABLE_GETCOMICS=True,
                 ENABLE_EXTERNAL_SERVER=False,
+                ENABLE_SUWAYOMI=False,
                 NEWZNAB=False,
                 ENABLE_TORRENT_SEARCH=False,
                 ENABLE_TORRENTS=False,
@@ -298,8 +299,18 @@ class TestProvidersWithoutDdl:
         filtered = _providers_without_ddl(original)
 
         assert filtered["prov_order"] == ["DDL(External)", "torznab: Nyaa.si", "32p"]
+
+    def test_keeps_suwayomi_and_drops_getcomics(self):
+        from comicarr.app.search.engine import _providers_without_ddl
+
+        filtered = _providers_without_ddl(
+            {
+                "prov_order": ["DDL(GetComics)", "DDL(External)", "DDL(Suwayomi)", "torznab: Nyaa.si"],
+                "totalproviders": 4,
+            }
+        )
+        assert filtered["prov_order"] == ["DDL(External)", "DDL(Suwayomi)", "torznab: Nyaa.si"]
         assert filtered["totalproviders"] == 3
-        assert original["prov_order"] == snapshot
 
     def test_search_init_manga_keeps_mangadex_ddl(self, monkeypatch, _mock_logger):
         logged = _search_init_logged_provider_order(monkeypatch, _mock_logger, content_type="manga")

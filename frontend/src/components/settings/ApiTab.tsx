@@ -9,6 +9,7 @@ import { Copy, RefreshCw } from "lucide-react";
 import { copyText } from "@/lib/copyText";
 import { useGenerateApiKey } from "@/hooks/useConfig";
 
+import { CONFIG_MINIMUMS } from "../../types/config.generated";
 import type {
   ReadableConfig,
   SettingsFormData,
@@ -46,6 +47,7 @@ export function ApiTab({
   const apiKeyIsSet = config.api_key_set || false;
   const comicvineApiIsSet = config.comicvine_api_set || false;
   const metronPasswordIsSet = config.metron_password_set || false;
+  const suwayomiPasswordIsSet = config.suwayomi_password_set || false;
   // The saved value, not the form draft: the note is about what is live.
   const mcpEnabled = config.mcp_enabled || false;
 
@@ -291,6 +293,83 @@ export function ApiTab({
           />
         </SettingGroup>
       )}
+
+      <SettingGroup
+        title={t`Suwayomi`}
+        description={t`Download manga chapters from a Suwayomi server you run. Comicarr talks to that server over its API and saves the finished CBZ.`}
+      >
+        <SettingField
+          label={t`Enable Suwayomi`}
+          type="checkbox"
+          checked={formData.enable_suwayomi}
+          onChange={(checked) => onChange("enable_suwayomi", checked)}
+          helpText={t`Search installed Suwayomi sources after MangaDex when a Wanted manga chapter is missing.`}
+        />
+        <SettingField
+          label={t`Suwayomi URL`}
+          value={formData.suwayomi_url || ""}
+          type="text"
+          onChange={(value) => onChange("suwayomi_url", value)}
+          placeholder="http://suwayomi:4567"
+          helpText={t`Internal URL Comicarr uses to reach Suwayomi. Keep this on the Docker network when both containers share one.`}
+        />
+        <SettingField
+          label={t`Username`}
+          value={formData.suwayomi_username || ""}
+          type="text"
+          onChange={(value) => onChange("suwayomi_username", value)}
+          helpText={t`Leave empty when Suwayomi authentication is off.`}
+        />
+        <SettingField
+          label={t`Password`}
+          value={formData.suwayomi_password || ""}
+          type="password"
+          onChange={(value) => onChange("suwayomi_password", value)}
+          placeholder={
+            suwayomiPasswordIsSet
+              ? t`Password saved (enter new value to change)`
+              : t`Suwayomi password`
+          }
+        />
+        <SettingField
+          label={t`Source IDs`}
+          value={formData.suwayomi_source_ids || ""}
+          type="text"
+          onChange={(value) => onChange("suwayomi_source_ids", value)}
+          helpText={t`Optional comma-separated Suwayomi source IDs. Leave empty to search installed sources for the languages below.`}
+        />
+        <SettingField
+          label={t`Languages`}
+          value={formData.suwayomi_languages || "en"}
+          type="text"
+          onChange={(value) => onChange("suwayomi_languages", value)}
+          placeholder={LANGUAGE_CODE_EXAMPLE}
+          helpText={t`Comma-separated language codes used when Source IDs is empty.`}
+        />
+        <SettingField
+          label={t`Preferred scanlators`}
+          value={formData.suwayomi_scanlators || ""}
+          type="text"
+          onChange={(value) => onChange("suwayomi_scanlators", value)}
+          helpText={t`Optional comma-separated scanlator names, first preferred.`}
+        />
+        <SettingField
+          label={t`Download timeout (seconds)`}
+          type="number"
+          min={CONFIG_MINIMUMS.suwayomi_timeout}
+          value={formData.suwayomi_timeout ?? 300}
+          onChange={(value) => onChange("suwayomi_timeout", value)}
+          helpText={t`How long Comicarr waits for Suwayomi to finish a chapter download.`}
+          error={errors?.suwayomi_timeout}
+        />
+        <SettingField
+          label={t`Auto-bind matching titles`}
+          type="checkbox"
+          checked={formData.suwayomi_auto_bind ?? true}
+          onChange={(checked) => onChange("suwayomi_auto_bind", checked)}
+          helpText={t`Bind a series automatically when a Suwayomi title is a close match. Turn this off to require a saved mapping.`}
+        />
+      </SettingGroup>
     </div>
   );
 }

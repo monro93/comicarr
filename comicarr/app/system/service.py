@@ -290,6 +290,7 @@ def get_safe_config(ctx):
         "ai_api_key_set": "AI_API_KEY",
         "metron_password_set": "METRON_PASSWORD",
         "mal_client_id_set": "MAL_CLIENT_ID",
+        "suwayomi_password_set": "SUWAYOMI_PASSWORD",
         "prowl_keys_set": "PROWL_KEYS",
         "slack_webhook_url_set": "SLACK_WEBHOOK_URL",
         "mattermost_webhook_url_set": "MATTERMOST_WEBHOOK_URL",
