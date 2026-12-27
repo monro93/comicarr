@@ -762,7 +762,7 @@ class TestProcessMangaChapterMatch:
         config.FILE_OPTS = "move"
         config.ENABLE_META = False
         config.CBR2CBZ_ONLY = False
-        config.MANGA_CHAPTER_DIGITS = 4
+        config.CHAPTER_DIGITS = 4
         mock_conn = MagicMock()
 
         with (

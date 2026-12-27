@@ -964,7 +964,11 @@ def _pretty_issue_number(run, issuenum, issue_except):
             return False, issueno
 
     if all([prettycomiss is None, len(str(issueno)) > 0]):
-        if int(issueno) < 10:
+        padded = common_numbers.pad_issue_number(iss, getattr(runtime.current().config, "CHAPTER_DIGITS", 0))
+        if padded is not None:
+            logger.fdebug("%s Chapter digits set to %s" % (module, runtime.current().config.CHAPTER_DIGITS))
+            prettycomiss = padded
+        elif int(issueno) < 10:
             logger.fdebug("issue detected less than 10")
             prettycomiss = _padded(zeroadd, iss, issueno, iss_decval)
         elif int(issueno) >= 10 and int(issueno) < 100:
@@ -1866,18 +1870,10 @@ def padded_manga_chapter_filename(filename, series_name, chapter, digits):
     off, the chapter is not a plain number, or the series name has no
     filename-safe characters.
     """
-    if isinstance(digits, str) and digits.strip().isdigit():
-        digits = int(digits)
-    if isinstance(digits, bool) or not isinstance(digits, int) or digits <= 0:
-        return filename
+    label = common_numbers.pad_issue_number(chapter, digits)
     safe_series = common_strings.filesafe(series_name or "").strip()
-    if not safe_series:
+    if label is None or not safe_series:
         return filename
-    whole, dot, fraction = str(chapter if chapter is not None else "").strip().partition(".")
-    if not whole.isdigit() or (dot and not fraction.isdigit()):
-        return filename
-    fraction = fraction.rstrip("0")
-    label = whole.zfill(min(digits, 8)) + ("." + fraction if fraction else "")
     return "%s c%s%s" % (safe_series, label, os.path.splitext(filename)[1])
 
 
@@ -2038,7 +2034,7 @@ def process_manga_download(run: PostProcessRun, deps: PostProcessItemDeps):
                 filename,
                 series_name,
                 chapter,
-                getattr(runtime.current().config, "MANGA_CHAPTER_DIGITS", 0),
+                getattr(runtime.current().config, "CHAPTER_DIGITS", 0),
             )
 
         dst = os.path.join(series_folder, filename)

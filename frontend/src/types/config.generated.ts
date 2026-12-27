@@ -18,6 +18,7 @@ export interface ReadableConfig {
   replace_spaces?: boolean;
   zero_level?: boolean;
   zero_level_n?: string;
+  chapter_digits?: number;
   lowercase_filenames?: boolean;
   preferred_quality?: number;
   use_minsize?: boolean;
@@ -57,7 +58,6 @@ export interface ReadableConfig {
   comic_dir?: string;
   manga_dir?: string;
   manga_destination_dir?: string;
-  manga_chapter_digits?: number;
   magazine_destination_dir?: string;
   imp_move?: boolean;
   imp_file_opts?: string;
@@ -201,6 +201,7 @@ export interface WritableConfig {
   replace_spaces?: boolean;
   zero_level?: boolean;
   zero_level_n?: string;
+  chapter_digits?: number;
   lowercase_filenames?: boolean;
   preferred_quality?: number;
   use_minsize?: boolean;
@@ -238,7 +239,6 @@ export interface WritableConfig {
   comic_dir?: string;
   manga_dir?: string;
   manga_destination_dir?: string;
-  manga_chapter_digits?: number;
   magazine_destination_dir?: string;
   imp_move?: boolean;
   imp_file_opts?: string;
