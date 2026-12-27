@@ -37,7 +37,9 @@ class MangaDex:
         manga_id = series_kind.strip_prefix(comic_id)
         if str(comic_id or "").startswith("mal-"):
             try:
-                manga_id = series_kind.chapter_source_id(db.select_one(select(comics).where(comics.c.ComicID == comic_id)))
+                manga_id = series_kind.chapter_source_id(
+                    db.select_one(select(comics).where(comics.c.ComicID == comic_id))
+                )
             except Exception:
                 manga_id = None
         issue = str(is_info.get("IssueNumber") or "").strip()
@@ -124,11 +126,24 @@ class MangaDex:
 
     def queue_the_download(self, cinfo, comicinfo=None, pack_info=None):
         values = {
-            "id": cinfo["id"], "link": cinfo["link"], "site": _PROVIDER, "series": cinfo["series"],
-            "year": cinfo.get("year"), "size": cinfo.get("size"), "comicid": cinfo["comicid"],
-            "issueid": cinfo["issueid"], "oneoff": cinfo.get("oneoff", False), "link_type": "MD-Home",
-            "filename": cinfo["filename"], "mainlink": None, "comicinfo": comicinfo, "packinfo": pack_info,
-            "remote_filesize": 0, "resume": None, "issues": cinfo.get("issues"), "pack": False,
+            "id": cinfo["id"],
+            "link": cinfo["link"],
+            "site": _PROVIDER,
+            "series": cinfo["series"],
+            "year": cinfo.get("year"),
+            "size": cinfo.get("size"),
+            "comicid": cinfo["comicid"],
+            "issueid": cinfo["issueid"],
+            "oneoff": cinfo.get("oneoff", False),
+            "link_type": "MD-Home",
+            "filename": cinfo["filename"],
+            "mainlink": None,
+            "comicinfo": comicinfo,
+            "packinfo": pack_info,
+            "remote_filesize": 0,
+            "resume": None,
+            "issues": cinfo.get("issues"),
+            "pack": False,
         }
         try:
             return queue_ddl_download(DDLCommand.from_mapping(values).to_queue_item())
@@ -140,7 +155,9 @@ class MangaDex:
 def download_chapter(item):
     """Fetch one MangaDex@Home chapter into a zero-padded CBZ without host auth."""
     try:
-        response = requests.get(f"{_API}/at-home/server/{item['link']}", headers={"User-Agent": app_user_agent()}, timeout=30)
+        response = requests.get(
+            f"{_API}/at-home/server/{item['link']}", headers={"User-Agent": app_user_agent()}, timeout=30
+        )
         response.raise_for_status()
         server = response.json()
         base, chapter = server["baseUrl"], server["chapter"]
@@ -160,7 +177,9 @@ def download_chapter(item):
                     time.sleep(int(image.headers.get("Retry-After", "1")) * (attempt + 1))
                 else:
                     return {"success": False, "filename": filename, "path": None, "link_type_failure": "MD-Home"}
-                with open(os.path.join(staging, "%04d%s" % (index, os.path.splitext(url)[1] or ".jpg")), "wb") as handle:
+                with open(
+                    os.path.join(staging, "%04d%s" % (index, os.path.splitext(url)[1] or ".jpg")), "wb"
+                ) as handle:
                     handle.write(image.content)
             temporary = target.with_name(target.name + ".part")
             with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED) as archive:
