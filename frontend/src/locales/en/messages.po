@@ -5459,6 +5459,10 @@ msgid "Manga (MangaDex)"
 msgstr "Manga (MangaDex)"
 
 #: src/components/settings/MediaManagementTab.tsx
+msgid "Manga chapter digits"
+msgstr "Manga chapter digits"
+
+#: src/components/settings/MediaManagementTab.tsx
 msgid "Manga folder to scan"
 msgstr "Manga folder to scan"
 
@@ -6833,6 +6837,10 @@ msgstr "Owned"
 #: src/components/releases/ReleaseReviewSheet.tsx
 msgid "pack"
 msgstr "pack"
+
+#: src/components/settings/MediaManagementTab.tsx
+msgid "Pad chapter numbers in new manga filenames so they sort in order. 4 names chapter 1 \"Berserk c0001.cbz\". 0 keeps the downloaded name."
+msgstr "Pad chapter numbers in new manga filenames so they sort in order. 4 names chapter 1 \"Berserk c0001.cbz\". 0 keeps the downloaded name."
 
 #: src/components/data-table/DataTableFooter.tsx
 msgid "page {page} of {pageCount}"

@@ -1856,6 +1856,31 @@ def metatag_manga_file(run, deps, filepath, issueid):
     return pcheck
 
 
+def padded_manga_chapter_filename(filename, series_name, chapter, digits):
+    """Name a matched chapter ``<Series> c<chapter padded to digits><ext>``.
+
+    ``Berserk c1.cbz`` sorts after ``Berserk c10.cbz`` by name; ``Berserk
+    c0001.cbz`` does not. A decimal chapter keeps its fraction
+    (``c0356.1``). The name stays parseable by the manga parser, so a rescan
+    still finds the chapter. Returns ``filename`` unchanged when padding is
+    off, the chapter is not a plain number, or the series name has no
+    filename-safe characters.
+    """
+    if isinstance(digits, str) and digits.strip().isdigit():
+        digits = int(digits)
+    if isinstance(digits, bool) or not isinstance(digits, int) or digits <= 0:
+        return filename
+    safe_series = common_strings.filesafe(series_name or "").strip()
+    if not safe_series:
+        return filename
+    whole, dot, fraction = str(chapter if chapter is not None else "").strip().partition(".")
+    if not whole.isdigit() or (dot and not fraction.isdigit()):
+        return filename
+    fraction = fraction.rstrip("0")
+    label = whole.zfill(min(digits, 8)) + ("." + fraction if fraction else "")
+    return "%s c%s%s" % (safe_series, label, os.path.splitext(filename)[1])
+
+
 def tidy_manga_folder(run, nzb_dir):
     """Remove a download folder that ``move`` has emptied.
 
@@ -2005,6 +2030,16 @@ def process_manga_download(run: PostProcessRun, deps: PostProcessItemDeps):
             if tag_issueid is not None:
                 filepath = metatag_manga_file(run, deps, filepath, tag_issueid)
                 filename = os.path.basename(filepath)
+            try:
+                chapter = matching.get("ChapterNumber") or matching.get("Issue_Number")
+            except AttributeError:
+                chapter = None
+            filename = padded_manga_chapter_filename(
+                filename,
+                series_name,
+                chapter,
+                getattr(runtime.current().config, "MANGA_CHAPTER_DIGITS", 0),
+            )
 
         dst = os.path.join(series_folder, filename)
 

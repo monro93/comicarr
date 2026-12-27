@@ -57,6 +57,7 @@ export interface ReadableConfig {
   comic_dir?: string;
   manga_dir?: string;
   manga_destination_dir?: string;
+  manga_chapter_digits?: number;
   magazine_destination_dir?: string;
   imp_move?: boolean;
   imp_file_opts?: string;
@@ -237,6 +238,7 @@ export interface WritableConfig {
   comic_dir?: string;
   manga_dir?: string;
   manga_destination_dir?: string;
+  manga_chapter_digits?: number;
   magazine_destination_dir?: string;
   imp_move?: boolean;
   imp_file_opts?: string;

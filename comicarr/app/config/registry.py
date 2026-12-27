@@ -274,6 +274,7 @@ _KEYS: tuple[ConfigKey, ...] = (
     ConfigKey("COMIC_DIR", str, "Import", None, readable=True, writable=True),
     ConfigKey("MANGA_DIR", str, "Import", None, readable=True, writable=True),
     ConfigKey("MANGA_DESTINATION_DIR", str, "General", None, readable=True, writable=True),
+    ConfigKey("MANGA_CHAPTER_DIGITS", int, "General", 0, readable=True, writable=True),
     ConfigKey(
         "MAGAZINE_DESTINATION_DIR",
         str,

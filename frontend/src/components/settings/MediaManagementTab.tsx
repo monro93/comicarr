@@ -112,6 +112,14 @@ export function MediaManagementTab({
           placeholder={t`$Series $Issue ($Year)`}
         />
         <SettingField
+          label={t`Manga chapter digits`}
+          type="number"
+          min={0}
+          value={formData.manga_chapter_digits}
+          onChange={(v) => onChange("manga_chapter_digits", v)}
+          helpText={t`Pad chapter numbers in new manga filenames so they sort in order. 4 names chapter 1 "Berserk c0001.cbz". 0 keeps the downloaded name.`}
+        />
+        <SettingField
           label={t`Lowercase filenames`}
           type="checkbox"
           checked={formData.lowercase_filenames ?? false}
