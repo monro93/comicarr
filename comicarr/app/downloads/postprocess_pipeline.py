@@ -2026,16 +2026,17 @@ def process_manga_download(run: PostProcessRun, deps: PostProcessItemDeps):
             if tag_issueid is not None:
                 filepath = metatag_manga_file(run, deps, filepath, tag_issueid)
                 filename = os.path.basename(filepath)
-            try:
-                chapter = matching.get("ChapterNumber") or matching.get("Issue_Number")
-            except AttributeError:
-                chapter = None
-            filename = padded_manga_chapter_filename(
-                filename,
-                series_name,
-                chapter,
-                getattr(runtime.current().config, "CHAPTER_DIGITS", 0),
-            )
+            if volume_number is None:
+                try:
+                    chapter = matching.get("ChapterNumber") or matching.get("Issue_Number")
+                except AttributeError:
+                    chapter = None
+                filename = padded_manga_chapter_filename(
+                    filename,
+                    series_name,
+                    chapter,
+                    getattr(runtime.current().config, "CHAPTER_DIGITS", 0),
+                )
 
         dst = os.path.join(series_folder, filename)
 
