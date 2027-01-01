@@ -1620,6 +1620,10 @@ msgstr "مجلدات مراقبة إضافية"
 msgid "Adjust the query or filters — try the series title, author, or publisher."
 msgstr "عدّل الاستعلام أو عوامل التصفية — جرّب عنوان السلسلة أو المؤلف أو الناشر."
 
+#: src/components/settings/MediaManagementTab.tsx
+msgid "After a new download or import, convert the file with Kindle Comic Converter for KOReader on Kindle Colorsoft (profile KCS). ComicInfo series and issue stay in the CBZ. Existing library files are not converted."
+msgstr ""
+
 #: src/components/settings/AgentsTab.tsx
 #: src/pages/SettingsPage.tsx
 msgid "Agents (MCP)"
@@ -6786,6 +6790,10 @@ msgstr "افتح محادثة محفوظة أو أعد تسميتها أو اح�
 #: src/components/settings/AiTab.tsx
 msgid "OpenAI-compatible API base URL (e.g., Ollama, LiteLLM, OpenRouter)"
 msgstr "عنوان URL الأساسي لـ API متوافق مع OpenAI (مثل Ollama أو LiteLLM أو OpenRouter)"
+
+#: src/components/settings/MediaManagementTab.tsx
+msgid "Optimize for Kindle Colorsoft"
+msgstr ""
 
 #: src/components/settings/DownloadClientsTab.tsx
 msgid "optional"

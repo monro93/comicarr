@@ -1,0 +1,15 @@
+#!/bin/sh
+# Convert a comic for Kindle Colorsoft (KCC profile KCS) and KOReader.
+# Output is CBZ with ComicInfo.xml kept. Pass the input file; extra kcc-c2e
+# flags may follow.
+#
+#   kcc-convert /comics/Series/Issue.cbz
+#   kcc-convert --output /tmp /comics/Series/Issue.cbz
+set -e
+exec kcc-c2e \
+  --profile KCS \
+  --format CBZ \
+  --forcecolor \
+  --keepcomicinfo 1 \
+  --metadatatitle 1 \
+  "$@"

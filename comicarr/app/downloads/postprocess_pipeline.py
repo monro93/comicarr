@@ -683,6 +683,7 @@ class PostProcessItemDeps:
     manga_destination: Callable
     settle: Callable = lambda _path: None
     refresh_series: Callable = lambda _comic_ids: None
+    convert_file: Callable = None
 
 
 @dataclass(frozen=True)
@@ -785,6 +786,24 @@ class PostProcessRun:
 
 
 _JOURNAL = PostProcessJournalStage()
+
+
+def _convert_placed(deps, path, run=None):
+    """Best-effort KCC conversion of a file that just landed in the library."""
+    convert = getattr(deps, "convert_file", None)
+    if not convert:
+        return path
+    try:
+        if run is not None:
+            try:
+                return convert(path, narrate=run.narrate)
+            except TypeError:
+                pass
+        return convert(path)
+    except Exception as e:
+        module = run.module if run is not None else "[KCC]"
+        logger.warn("%s Kindle conversion raised for %s [%s]" % (module, path, e))
+        return path
 
 
 def run_script(kind, run, nzb_name, nzb_folder, filename, path, seriesmetadata):
@@ -1604,6 +1623,8 @@ def process_comic_issue(match: PostProcessComicMatch, run: PostProcessRun, deps:
             logger.error("%s Post-Processing ABORTED" % module)
             return run.finish("stop")
 
+        dst = _convert_placed(deps, dst, run)
+
         run.journal(journal.MOVED, issue_id=issueid)
 
         if any([config.FILE_OPTS == "move", config.FILE_OPTS == "copy"]):
@@ -1633,11 +1654,14 @@ def process_comic_issue(match: PostProcessComicMatch, run: PostProcessRun, deps:
             return run.finish("stop")
         logger.info("%s %s successful to : %s" % (module, config.FILE_OPTS, dst))
 
+        dst = _convert_placed(deps, dst, run)
+
         run.journal(journal.MOVED, issue_id=issueid)
 
         if any([config.FILE_OPTS == "move", config.FILE_OPTS == "copy"]):
             run.tidy(odir, True, subpath, filename=os.path.basename(orig_filename))
 
+    ext = os.path.splitext(dst)[1]
     _enforce_permissions(module, config, deps, dst)
 
     arc_claims = []
@@ -2063,6 +2087,8 @@ def process_manga_download(run: PostProcessRun, deps: PostProcessItemDeps):
             run.log_placement_failure("place", filepath, dst, e)
             run.narrate("Failed to move/copy manga file: %s" % filename)
             continue
+        dst = _convert_placed(deps, dst, run)
+        filename = os.path.basename(dst)
         placed_names.add(filename)
 
         if placement.outcome is Outcome.ALREADY_PLACED:
@@ -2583,6 +2609,7 @@ def place_arc_only_matches(run: PostProcessRun, deps: PostProcessItemDeps, manua
                         on_existing=OnExisting.UNGUARDED,
                         multiple=mult_count,
                     )
+                    grab_dst = _convert_placed(deps, grab_dst, run)
                 except Exception as e:
                     run.log_placement_failure(
                         runtime.current().config.ARC_FILEOPS, grab_src, grab_dst, e, module="%s [ONE-OFF MODE]" % module
@@ -3121,6 +3148,7 @@ def process_snatched_match(run: PostProcessRun, deps: PostProcessItemDeps, tinfo
                             run.tidy(src_location, True, cacheonly=True)
                         raise OSError
                     deps.place(grab_src, grab_dst, Purpose.SERIES, on_existing=OnExisting.UNGUARDED)
+                    grab_dst = _convert_placed(deps, grab_dst, run)
                 except Exception as e:
                     run.log_placement_failure(runtime.current().config.FILE_OPTS, grab_src, grab_dst, e)
                     run.narrate("Failed to %s %s: %s" % (runtime.current().config.FILE_OPTS, grab_src, e))

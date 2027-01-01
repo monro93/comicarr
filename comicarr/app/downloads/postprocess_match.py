@@ -2714,6 +2714,7 @@ def pipeline_deps():
         manga_destination=get_manga_destination,
         settle=wait_until_settled,
         refresh_series=watchlist_refresh.refresh_series_list,
+        convert_file=_convert_file,
     )
 
 
@@ -2721,3 +2722,9 @@ def _tag_file(*args, **kwargs):
     from comicarr.app.metadata import tagging
 
     return tagging.run(*args, **kwargs)
+
+
+def _convert_file(*args, **kwargs):
+    from comicarr.app.metadata import kcc
+
+    return kcc.convert_library_file(*args, **kwargs)

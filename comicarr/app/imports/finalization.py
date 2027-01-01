@@ -383,15 +383,24 @@ class _PendingTagging:
 
 
 def _tag_imported_files(pending: _PendingTagging) -> None:
-    """Best-effort tagging after a committed import. Never raises.
+    """Best-effort tagging and Kindle conversion after a committed import.
 
-    Inbox auto-import and manual match share `finalize_manual_match`, so both
-    honour IMP_METADATA through this one call to `cmtag.run` — the same entry
-    post-processing and POST /api/metadata/metatag already use. It runs after
-    `_FINALIZATION_LOCK` is released: ComicTagger has no timeout, and a slow or
-    wedged run must not block every other import.
+    Never raises. Inbox auto-import and manual match share
+    `finalize_manual_match`, so both honour IMP_METADATA through this one
+    call to `cmtag.run` — the same entry post-processing and POST
+    /api/metadata/metatag already use. It runs after `_FINALIZATION_LOCK` is
+    released: ComicTagger and KCC have no timeout, and a slow or wedged run
+    must not block every other import.
+
+    Kindle conversion (ENABLE_KCC) runs on the file that just imported, after
+    tagging so ComicInfo is already in the archive. Existing library files
+    that were not part of this import are not converted.
     """
-    if not _import_tagging_enabled(pending.config):
+    from comicarr.app.metadata import kcc
+
+    tagging_on = _import_tagging_enabled(pending.config)
+    kcc_on = kcc.conversion_enabled(pending.config)
+    if not tagging_on and not kcc_on:
         return
 
     series_id = pending.series_id
@@ -401,55 +410,66 @@ def _tag_imported_files(pending: _PendingTagging) -> None:
     for row in pending.rows:
         issue_id = row.get("_ResolvedIssueID")
         source_path = row["ComicLocation"]
-        if not issue_id:
-            logger.fdebug("[IMPORT-MATCH] No issue ID for %s, skipping metatag" % source_path)
-            continue
         filepath = placed_by_source.get(source_path, source_path)
-        try:
-            from comicarr.app.metadata import service as metadata_service
-            from comicarr.app.metadata import tagging
+        installed = filepath
+        if tagging_on:
+            if not issue_id:
+                logger.fdebug("[IMPORT-MATCH] No issue ID for %s, skipping metatag" % source_path)
+            else:
+                try:
+                    from comicarr.app.metadata import service as metadata_service
+                    from comicarr.app.metadata import tagging
 
-            series_arguments = metadata_service.cmtag_series_arguments(
-                issue_id,
-                series_id,
-                pending.series.get("ComicVersion"),
-                pending.series.get("ComicYear"),
-                pending.series.get("AgeRating"),
-            )
-            metaresponse = tagging.run(
-                os.path.dirname(filepath),
-                issueid=issue_id,
-                filename=filepath,
-                manualmeta=True,
-                **series_arguments,
-            )
-        except Exception as e:
-            logger.warn("[IMPORT-MATCH] Metatagging raised for %s: %s" % (filepath, e))
-            continue
-        if not isinstance(metaresponse, str) or not os.path.isfile(metaresponse):
-            logger.warn(
-                "[IMPORT-MATCH] Unable to write metadata to %s [%s] - leaving the imported file untagged"
-                % (os.path.basename(filepath), metaresponse)
-            )
-            continue
-        try:
-            installed = _install_tagged_file(filepath, metaresponse)
-        except Exception as e:
-            logger.warn("[IMPORT-MATCH] Could not install tagged file for %s: %s" % (filepath, e))
-            continue
-        if os.path.abspath(installed) != os.path.abspath(filepath):
-            renamed = True
-            if source_path not in placed_by_source:
-                # Archived in place: the series rescan only sees files outside
-                # the series folder when given their directory.
-                archive_directory = os.path.abspath(os.path.dirname(installed))
-                if archive_directory not in archive_directories:
-                    archive_directories.append(archive_directory)
-            logger.info(
-                "[IMPORT-MATCH] Wrote metadata: %s -> %s" % (os.path.basename(filepath), os.path.basename(installed))
-            )
-        else:
-            logger.info("[IMPORT-MATCH] Wrote metadata to %s" % os.path.basename(installed))
+                    series_arguments = metadata_service.cmtag_series_arguments(
+                        issue_id,
+                        series_id,
+                        pending.series.get("ComicVersion"),
+                        pending.series.get("ComicYear"),
+                        pending.series.get("AgeRating"),
+                    )
+                    metaresponse = tagging.run(
+                        os.path.dirname(filepath),
+                        issueid=issue_id,
+                        filename=filepath,
+                        manualmeta=True,
+                        **series_arguments,
+                    )
+                except Exception as e:
+                    logger.warn("[IMPORT-MATCH] Metatagging raised for %s: %s" % (filepath, e))
+                    metaresponse = None
+                if not isinstance(metaresponse, str) or not os.path.isfile(metaresponse):
+                    if metaresponse is not None:
+                        logger.warn(
+                            "[IMPORT-MATCH] Unable to write metadata to %s [%s] - leaving the imported file untagged"
+                            % (os.path.basename(filepath), metaresponse)
+                        )
+                else:
+                    try:
+                        installed = _install_tagged_file(filepath, metaresponse)
+                    except Exception as e:
+                        logger.warn("[IMPORT-MATCH] Could not install tagged file for %s: %s" % (filepath, e))
+                        installed = filepath
+                    else:
+                        if os.path.abspath(installed) != os.path.abspath(filepath):
+                            renamed = True
+                            if source_path not in placed_by_source:
+                                archive_directory = os.path.abspath(os.path.dirname(installed))
+                                if archive_directory not in archive_directories:
+                                    archive_directories.append(archive_directory)
+                            logger.info(
+                                "[IMPORT-MATCH] Wrote metadata: %s -> %s"
+                                % (os.path.basename(filepath), os.path.basename(installed))
+                            )
+                        else:
+                            logger.info("[IMPORT-MATCH] Wrote metadata to %s" % os.path.basename(installed))
+        if kcc_on and os.path.isfile(installed):
+            converted = kcc.convert_library_file(installed, config=pending.config)
+            if os.path.abspath(converted) != os.path.abspath(installed):
+                renamed = True
+                if source_path not in placed_by_source:
+                    archive_directory = os.path.abspath(os.path.dirname(converted))
+                    if archive_directory not in archive_directories:
+                        archive_directories.append(archive_directory)
 
     if not renamed:
         return

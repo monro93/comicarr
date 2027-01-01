@@ -1620,6 +1620,10 @@ msgstr "Dossiers surveillés supplémentaires"
 msgid "Adjust the query or filters — try the series title, author, or publisher."
 msgstr "Modifiez la recherche ou les filtres : essayez le titre de la série, l’auteur ou l’éditeur."
 
+#: src/components/settings/MediaManagementTab.tsx
+msgid "After a new download or import, convert the file with Kindle Comic Converter for KOReader on Kindle Colorsoft (profile KCS). ComicInfo series and issue stay in the CBZ. Existing library files are not converted."
+msgstr ""
+
 #: src/components/settings/AgentsTab.tsx
 #: src/pages/SettingsPage.tsx
 msgid "Agents (MCP)"
@@ -6786,6 +6790,10 @@ msgstr "Ouvrir, renommer ou supprimer une conversation enregistrée."
 #: src/components/settings/AiTab.tsx
 msgid "OpenAI-compatible API base URL (e.g., Ollama, LiteLLM, OpenRouter)"
 msgstr "URL de base de l’API compatible OpenAI (par ex. Ollama, LiteLLM, OpenRouter)"
+
+#: src/components/settings/MediaManagementTab.tsx
+msgid "Optimize for Kindle Colorsoft"
+msgstr ""
 
 #: src/components/settings/DownloadClientsTab.tsx
 msgid "optional"

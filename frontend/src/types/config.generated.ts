@@ -129,6 +129,8 @@ export interface ReadableConfig {
   prowlarr_usenet?: boolean;
   storyarc_location?: string;
   enable_meta?: boolean;
+  enable_kcc?: boolean;
+  kcc_profile?: string;
   enable_torrents?: boolean;
   enable_torrent_search?: boolean;
   enable_ddl?: boolean;
@@ -325,6 +327,8 @@ export interface WritableConfig {
   prowlarr_usenet?: boolean;
   storyarc_location?: string;
   enable_meta?: boolean;
+  enable_kcc?: boolean;
+  kcc_profile?: string;
   enable_torrents?: boolean;
   enable_ddl?: boolean;
   enable_suwayomi?: boolean;

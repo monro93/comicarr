@@ -47,6 +47,7 @@ def _config(
         IMP_METADATA=metadata,
         ENABLE_META=enable_meta,
         CBR2CBZ_ONLY=cbr2cbz_only,
+        ENABLE_KCC=False,
         FILE_FORMAT="$Series $Issue",
         # Finalization ignored FILE_OPTS entirely before #342 and always moved,
         # so "move" is the setting under which every pre-existing test here was

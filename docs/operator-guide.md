@@ -83,6 +83,25 @@ When you are reproducing a problem, **Settings → Logs → New log** starts a f
 for confirmation first, and the old log is kept as a rotated archive under your
 existing retention settings.
 
+## Kindle Colorsoft (KOReader)
+
+Huge source CBZs can crash KOReader on a Kindle Colorsoft. Turn on
+**Settings → Media management → Optimize for Kindle Colorsoft**. Newly
+downloaded and imported files are then converted with Kindle Comic Converter
+(`kcc-c2e`) to a Colorsoft-sized CBZ (profile `KCS`, 1272×1696, colour kept).
+`ComicInfo.xml` series, number, and title stay in the converted file. Existing
+library files are not walked.
+
+The Comicarr Docker image includes `kcc-c2e` and a wrapper:
+
+```bash
+docker exec comicarr kcc-convert /comics/Series/Issue.cbz
+```
+
+Kindlegen is not shipped: KOReader reads CBZ, and Amazon no longer distributes
+a standalone kindlegen. Output is JPEG pages (not PNG) because PNG can blank
+pages on Colorsoft.
+
 ## AI agents (MCP)
 
 Comicarr can serve AI agents such as Claude Code, VS Code, Cursor and Codex at `/mcp`. Turn it on in **Settings → System → Agents (MCP)**. Agents sign in with your API key and can only read unless you also turn on **Allow write tools**. Every change an agent makes shows in **Activity** with **via MCP**. Setup for each client, the tool list and troubleshooting are on [Connect an agent (MCP)](https://comicarr.com/docs/api/mcp).

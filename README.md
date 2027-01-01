@@ -120,6 +120,15 @@ After backing up, update the image with `docker compose pull`, then recreate the
 container with `docker compose up -d`. A pull alone leaves the running container
 unchanged. See [updating](https://comicarr.com/docs/deployment/updating) for details.
 
+The image includes Kindle Comic Converter (`kcc-c2e`). Turn on **Settings →
+Media management → Optimize for Kindle Colorsoft** to convert newly downloaded
+and imported files for KOReader; ComicInfo series and issue stay in the CBZ.
+Existing library files are not converted. Manual conversion:
+
+```bash
+docker exec comicarr kcc-convert /comics/Series/Issue.cbz
+```
+
 ## Documentation
 
 | Guide | Use it for |

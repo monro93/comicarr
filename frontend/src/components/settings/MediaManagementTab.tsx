@@ -277,6 +277,13 @@ export function MediaManagementTab({
           onChange={(v) => onChange("enable_meta", v)}
           helpText={t`Write ComicInfo.xml metadata to downloaded files`}
         />
+        <SettingField
+          label={t`Optimize for Kindle Colorsoft`}
+          type="checkbox"
+          checked={formData.enable_kcc ?? false}
+          onChange={(v) => onChange("enable_kcc", v)}
+          helpText={t`After a new download or import, convert the file with Kindle Comic Converter for KOReader on Kindle Colorsoft (profile KCS). ComicInfo series and issue stay in the CBZ. Existing library files are not converted.`}
+        />
       </SettingGroup>
     </div>
   );

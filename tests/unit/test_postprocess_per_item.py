@@ -16,6 +16,7 @@ against a real SQLite database and real files, with the legacy collaborators
 
 import threading
 import types
+from dataclasses import replace
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -147,6 +148,7 @@ class Fakes:
             foundsearch=lambda *a, **k: self.found.append((a, k)),
             extract_cover=lambda *a, **k: {"ComicImage": None},
             manga_destination=lambda: manga_destination,
+            convert_file=None,
         )
 
 
@@ -218,6 +220,30 @@ def test_a_comic_issue_is_placed_reconciled_and_completed(library):
     assert run.messages[-1]["mode"] == "stop"
     assert run.messages[-1]["issueid"] == "I1"
     assert "Post Processing SUCCESSFUL!" in run.log
+
+
+def test_a_comic_issue_is_converted_after_it_is_placed(library):
+    (library.download / "Saga 001.cbz").write_bytes(b"issue one")
+    _claim("rk-I1", "I1")
+    converted = []
+
+    def _convert(path, **_kwargs):
+        converted.append(path)
+        with open(path, "wb") as handle:
+            handle.write(b"kcc-converted")
+        return path
+
+    fakes = Fakes()
+    deps = replace(fakes.deps(), convert_file=_convert)
+    run = _run(library.download)
+
+    with patch.object(runtime.current(), "config", Config(ENABLE_KCC=True)):
+        result = process_comic_issue(PostProcessComicMatch("C1", "I1", "1"), run, deps)
+
+    placed = library.series_folder / "Saga 001.cbz"
+    assert result.outcome == COMPLETED
+    assert converted == [str(placed)]
+    assert placed.read_bytes() == b"kcc-converted"
 
 
 def test_a_failed_placement_stops_with_the_release_still_owed(library):

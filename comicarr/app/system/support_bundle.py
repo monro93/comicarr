@@ -288,6 +288,8 @@ def _snapshot_from_config(config, ctx) -> dict[str, Any]:
         "ENABLE_GETCOMICS": flag("ENABLE_GETCOMICS"),
         "ENABLE_EXTERNAL_SERVER": flag("ENABLE_EXTERNAL_SERVER"),
         "ENABLE_SUWAYOMI": flag("ENABLE_SUWAYOMI"),
+        "ENABLE_KCC": flag("ENABLE_KCC"),
+        "KCC_PROFILE": flag("KCC_PROFILE"),
         "SUWAYOMI_URL": bool(flag("SUWAYOMI_URL")),
         "EXPERIMENTAL": flag("EXPERIMENTAL"),
         "NEWZNAB": flag("NEWZNAB"),

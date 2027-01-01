@@ -13,6 +13,25 @@ WORKDIR /app
 COPY pyproject.toml uv.lock* ./
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-dev --compile-bytecode
+# Kindle Comic Converter CLI (kcc-c2e) without the Qt GUI / PySide6.
+# CBZ for KOReader does not need Amazon kindlegen. Pin a KCC release that
+# ships --keepcomicinfo and the KCS (Kindle Colorsoft) profile.
+ARG KCC_VERSION=v13.0.4
+ADD https://github.com/ciromattia/kcc/archive/refs/tags/${KCC_VERSION}.tar.gz /tmp/kcc.tar.gz
+RUN mkdir -p /tmp/kcc \
+    && tar -xzf /tmp/kcc.tar.gz -C /tmp/kcc --strip-components=1 \
+    && uv pip install setuptools wheel \
+    && uv pip install --no-deps /tmp/kcc \
+    && uv pip install --no-cache \
+        "psutil>=5.9.5" \
+        "python-slugify>=1.2.1" \
+        "mozjpeg-lossless-optimization>=1.2.0" \
+        "natsort>=8.4.0" \
+        "numpy>=1.22.4" \
+        "pymupdf-lite>=2.0" \
+    && rm -rf /tmp/kcc /tmp/kcc.tar.gz
+# kcc-c2e imports QCoreApplication for i18n; CLI does not need Qt.
+COPY docker/pyside6_stub/PySide6 /app/.venv/lib/python3.12/site-packages/PySide6
 COPY . .
 
 # Stage 3: Runtime
@@ -26,7 +45,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=backend-build /app /opt/comicarr
 COPY --from=frontend-build /app/frontend/dist /opt/comicarr/frontend/dist
 COPY docker/entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
+COPY docker/kcc-convert /usr/local/bin/kcc-convert
+RUN chmod +x /entrypoint.sh /usr/local/bin/kcc-convert \
+    && find /opt/comicarr/.venv/bin -type f -print0 \
+    | xargs -0 grep -l '^#!/app/.venv/bin/python' \
+    | xargs -r sed -i '1s|^#!/app/.venv/bin/python|#!/opt/comicarr/.venv/bin/python|'
 ENV COMICARR_BUILD_ID=${COMICARR_BUILD_ID} \
     COMICARR_BUILD_COMMIT=${COMICARR_BUILD_COMMIT} \
     PATH="/opt/comicarr/.venv/bin:$PATH"

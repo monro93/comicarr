@@ -110,6 +110,20 @@ describe("MediaManagementTab import file operation", () => {
     expect(screen.queryByText("Move files on import")).toBeNull();
   });
 
+  it("exposes Kindle Colorsoft conversion as a setting", async () => {
+    const onChange = vi.fn();
+    render(
+      <MediaManagementTab config={{}} formData={{}} onChange={onChange} />,
+    );
+
+    const checkbox = screen.getByRole("checkbox", {
+      name: /Optimize for Kindle Colorsoft/,
+    });
+    expect((checkbox as HTMLInputElement).checked).toBe(false);
+    await userEvent.click(checkbox);
+    expect(onChange).toHaveBeenCalledWith("enable_kcc", true);
+  });
+
   it("saves an auto-import confidence of 0 as 0", () => {
     const onChange = vi.fn();
     render(
