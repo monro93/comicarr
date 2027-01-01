@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.67.0
+
+### Minor Changes
+
+- 99ec93e: A new Chapter digits setting, under Media Management → File Naming, pads chapter and issue numbers in filenames so they sort in order. With 4, manga chapter 1 is saved as `Berserk c0001.cbz` instead of `Berserk c1.cbz`, and `$Issue` in the file format becomes `0001` when comics are renamed. Above 0 it replaces the `ZERO_LEVEL` / `ZERO_LEVEL_N` padding for comics. It is off (0) by default, which keeps current names.
+- f6cd271: Newly downloaded and imported comics can be converted for KOReader on a Kindle Colorsoft. Turn on Optimize for Kindle Colorsoft under Settings → Media management. Comicarr runs Kindle Comic Converter (profile KCS) and keeps ComicInfo series and issue in the CBZ. Existing library files are left as they are. The Docker image includes `kcc-c2e` and `kcc-convert`.
+- 131a3e4: Comicarr can download manga chapters from a Suwayomi server you run yourself. Turn on Suwayomi under Settings → Sources and keys, point it at the server URL, and Wanted manga searches can fall through to that sidecar after MangaDex. Comicarr binds a series when the Suwayomi title matches closely, then pulls the finished CBZ into the manga library.
+
+### Patch Changes
+
+- 343f33c: The Direct download card under Settings → Download clients now shows the GetComics mirror order, with arrows to change it. When a GetComics post offers several download links, Comicarr tries them in this order. Until now the order could only be changed in config.ini. With the GetComics server first, a post with no usable main link now moves on to the next mirror instead of failing the download.
+- 0a50302: Manga chapter downloads keep decimal chapter numbers in the CBZ filename, so a chapter such as 356.1 is saved as its own file instead of replacing chapter 356.
+- 40df40e: The Docker image now includes the archive extractors Kindle Comic Converter actually calls (`7z`, `bsdtar`, and a real `unrar`), so leftover CBR/RAR5 files can be converted for Kindle Colorsoft. `unrar-free` could not decode those archives.
+- bdf1eec: Settings → Indexers and search now shows Usenet retention, so you can see and change it. Comicarr skips Usenet results posted longer ago than this many days, and until now the value could only be changed in config.ini. Upgraded Mylar3 configs often carry 1500, which quietly hides releases older than about four years.
+
 ## 0.66.3
 
 ### Patch Changes
