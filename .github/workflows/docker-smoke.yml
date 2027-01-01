@@ -66,6 +66,7 @@ jobs:
       - name: Confirm kcc-c2e is in the image
         run: |
           docker run --rm --entrypoint sh comicarr:smoke -c 'command -v kcc-c2e && command -v kcc-convert'
+          docker run --rm --entrypoint sh comicarr:smoke -c 'command -v 7z && command -v bsdtar && (command -v unrar || command -v unar)'
           docker run --rm --entrypoint kcc-c2e comicarr:smoke --help | tee /tmp/kcc-help.txt
           grep -q -- '--keepcomicinfo' /tmp/kcc-help.txt
           grep -q 'KCS' /tmp/kcc-help.txt

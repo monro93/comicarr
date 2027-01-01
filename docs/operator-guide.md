@@ -98,9 +98,19 @@ The Comicarr Docker image includes `kcc-c2e` and a wrapper:
 docker exec comicarr kcc-convert /comics/Series/Issue.cbz
 ```
 
+The image also ships the extractors KCC actually calls on Linux (`7z`, `bsdtar`
+from `libarchive-tools`, and Debian `unrar`, or `unar` if `unrar` cannot be
+installed) so RAR/CBR files unpack. `unrar-free` cannot decode RAR5.
+
 Kindlegen is not shipped: KOReader reads CBZ, and Amazon no longer distributes
 a standalone kindlegen. Output is JPEG pages (not PNG) because PNG can blank
 pages on Colorsoft.
+
+Existing library files are not walked. To convert leftovers already on disk:
+
+```bash
+docker exec comicarr python3 /opt/comicarr/scripts/kcc_leftover_library_convert.py /comics
+```
 
 ## AI agents (MCP)
 

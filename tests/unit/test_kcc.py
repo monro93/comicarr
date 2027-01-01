@@ -11,12 +11,15 @@
 
 from __future__ import annotations
 
+import io
 import os
+import stat as stat_mod
 import zipfile
 from types import SimpleNamespace
 from xml.etree import ElementTree as ET
 
 import pytest
+from PIL import Image
 
 from comicarr.app.config.registry import REGISTRY, readable_keys, writable_keys
 from comicarr.app.metadata import kcc
@@ -33,11 +36,20 @@ COMICINFO = """<?xml version="1.0"?>
 """ % (SERIES, NUMBER, TITLE)
 
 
-def _cbz(path, *, comicinfo=COMICINFO, pages=2):
+def _jpeg_bytes(size=(800, 1000)):
+    image = Image.new("RGB", size, (200, 10, 10))
+    buf = io.BytesIO()
+    image.save(buf, format="JPEG")
+    return buf.getvalue()
+
+
+def _cbz(path, *, comicinfo=COMICINFO, pages=2, page_names=None, page_size=(800, 1000)):
+    jpeg = _jpeg_bytes(page_size)
     with zipfile.ZipFile(path, "w") as archive:
         archive.writestr("ComicInfo.xml", comicinfo)
         for i in range(pages):
-            archive.writestr("page%02d.jpg" % (i + 1), b"\xff\xd8fakejpeg")
+            name = page_names[i] if page_names else "page%02d.jpg" % (i + 1)
+            archive.writestr(name, jpeg)
 
 
 def _comicinfo(path):
@@ -199,6 +211,50 @@ def test_import_does_not_convert_when_the_setting_is_off(tmp_path, monkeypatch):
         config=SimpleNamespace(IMP_METADATA=False, ENABLE_META=False, CBR2CBZ_ONLY=False, ENABLE_KCC=False),
     )
     finalization._tag_imported_files(pending)
+
+
+def test_conversion_restores_mode_from_the_original(tmp_path, monkeypatch):
+    source = tmp_path / "Secret Wars 001.cbz"
+    _cbz(source)
+    os.chmod(source, 0o644)
+
+    def fake_run(command, **kwargs):
+        output_dir = command[command.index("--output") + 1]
+        stem = command[command.index("--filename") + 1]
+        converted = os.path.join(output_dir, stem + ".cbz")
+        _cbz(converted)
+        return SimpleNamespace(returncode=0, stdout="ok", stderr="")
+
+    monkeypatch.setattr(kcc, "c2e_command", lambda: "kcc-c2e")
+    monkeypatch.setattr(kcc.subprocess, "run", fake_run)
+
+    result = kcc.convert_library_file(str(source), config=SimpleNamespace(ENABLE_KCC=True, KCC_PROFILE="KCS"))
+
+    assert stat_mod.S_IMODE(os.stat(result).st_mode) == 0o644
+
+
+def test_leftover_cbr_always_needs_conversion(tmp_path):
+    source = tmp_path / "DoomSW_0002.cbr"
+    source.write_bytes(b"rar")
+    assert kcc.leftover_needs_conversion(str(source)) is True
+
+
+def test_leftover_cbz_with_kcc_pages_is_already_done(tmp_path):
+    source = tmp_path / "already.cbz"
+    _cbz(source, page_names=["kcc-0001-kcc-x.jpg", "kcc-0002-kcc-x.jpg"], page_size=(2000, 3000))
+    assert kcc.leftover_needs_conversion(str(source)) is False
+
+
+def test_leftover_cbz_already_colorsoft_sized_is_skipped(tmp_path):
+    source = tmp_path / "small.cbz"
+    _cbz(source, page_size=(1055, 1600))
+    assert kcc.leftover_needs_conversion(str(source)) is False
+
+
+def test_leftover_oversized_cbz_still_needs_conversion(tmp_path):
+    source = tmp_path / "huge.cbz"
+    _cbz(source, page_size=(2000, 3000))
+    assert kcc.leftover_needs_conversion(str(source)) is True
 
 
 @pytest.mark.parametrize("name", ["notes.txt", "cover.jpg"])

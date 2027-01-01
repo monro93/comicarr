@@ -39,9 +39,27 @@ FROM python:3.12-slim AS runtime
 ARG COMICARR_BUILD_ID
 ARG COMICARR_BUILD_COMMIT
 WORKDIR /opt/comicarr
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    git p7zip-full unrar-free gosu \
-    && rm -rf /var/lib/apt/lists/*
+# KCC on Linux extracts with 7z, then bsdtar, then unrar. p7zip often fails on
+# RAR5 and Debian unrar-free cannot decode it, which left library CBRs
+# unconverted. libarchive-tools provides bsdtar. Prefer rarlab unrar from
+# Debian non-free; fall back to unar if that package is unavailable.
+RUN set -eux; \
+    if [ -f /etc/apt/sources.list.d/debian.sources ]; then \
+      sed -i 's/Components: main/Components: main contrib non-free non-free-firmware/' \
+        /etc/apt/sources.list.d/debian.sources; \
+    elif [ -f /etc/apt/sources.list ]; then \
+      sed -i 's/ main$/ main contrib non-free non-free-firmware/' /etc/apt/sources.list; \
+    fi; \
+    apt-get update; \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      git p7zip-full gosu libarchive-tools; \
+    if ! DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends unrar; then \
+      DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends unar; \
+    fi; \
+    command -v 7z; \
+    command -v bsdtar; \
+    command -v unrar || command -v unar; \
+    rm -rf /var/lib/apt/lists/*
 COPY --from=backend-build /app /opt/comicarr
 COPY --from=frontend-build /app/frontend/dist /opt/comicarr/frontend/dist
 COPY docker/entrypoint.sh /entrypoint.sh
